@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《我「AI」我家》互動排練與正式演出台</title>
+<style>
+  :root {
+    --crimson: #8f1d24;
+    --crimson-dark: #421116;
+    --gold: #f0c76e;
+    --gold-soft: #fff3d6;
+    --bg-deep: #141014;
+    --card-bg: rgba(30, 18, 22, 0.90);
+    --wechat-green: #07c160;
+    --wechat-bubble: #95ec69;
+    --font-main: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    font-family: var(--font-main);
+    background: var(--bg-deep);
+    color: #fdf6e9;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ================= SETUP / CONTROL PANEL ================= */
+  #setupView {
+    width: 100%; height: 100%;
+    overflow-y: auto;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(168, 32, 36, 0.42), transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(212, 154, 52, 0.22), transparent 50%),
+      #140e12;
+    padding: 28px 20px 64px;
+  }
+  .setup-wrap { max-width: 1120px; margin: 0 auto; }
+  .hero-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 22px 28px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(135, 22, 28, 0.85), rgba(48, 16, 22, 0.92));
+    border: 1.5px solid rgba(240, 199, 110, 0.45);
+    margin-bottom: 22px;
+  }
+  .hero-bar h1 { font-size: clamp(24px, 3.2vw, 34px); color: var(--gold-soft); letter-spacing: 1px; }
+  .hero-bar p { color: #ebd7b2; font-size: 15px; margin-top: 4px; }
+
+  .mode-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px;
+  }
+  @media (max-width: 680px) { .mode-tabs { grid-template-columns: 1fr; } }
+  .mode-card {
+    cursor: pointer; text-align: left;
+    padding: 20px 22px; border-radius: 18px;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.12);
+    color: #fff; transition: all 0.2s ease;
+  }
+  .mode-card:hover { background: rgba(255,255,255,0.08); }
+  .mode-card.active {
+    background: linear-gradient(135deg, rgba(168, 34, 38, 0.48), rgba(212, 148, 42, 0.22));
+    border-color: var(--gold);
+    box-shadow: 0 0 24px rgba(240, 199, 110, 0.2);
+  }
+  .mode-card .mode-title { font-size: 20px; font-weight: 700; color: var(--gold-soft); margin-bottom: 6px; }
+  .mode-card .mode-desc { font-size: 14px; color: #ddd0bc; line-height: 1.55; }
+
+  .panel-section {
+    background: rgba(28, 18, 22, 0.85);
+    border: 1px solid rgba(240, 199, 110, 0.24);
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .section-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .section-head h2 { font-size: 18px; color: var(--gold); }
+  .section-hint { font-size: 13.5px; color: #cbbba2; }
+
+  .role-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px;
+  }
+  .role-toggle {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 14px 12px; border-radius: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    cursor: pointer; transition: all 0.18s;
+    text-align: center;
+  }
+  .role-toggle:hover { border-color: rgba(240,199,110,0.55); transform: translateY(-1px); }
+  .role-toggle.is-human {
+    background: rgba(217, 119, 6, 0.22);
+    border-color: #f59e0b;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.22);
+  }
+  .role-toggle.is-ai {
+    background: rgba(14, 116, 144, 0.22);
+    border-color: #38bdf8;
+  }
+  .role-avatar-mini {
+    width: 62px; height: 62px; border-radius: 50%; object-fit: cover;
+    border: 2.5px solid var(--gold); background: #2c1c20;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: var(--gold-soft);
+  }
+  .role-name { font-size: 16px; font-weight: 700; color: #fff; }
+  .role-status-pill {
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  }
+  .is-human .role-status-pill { background: #f59e0b; color: #1c1008; }
+  .is-ai .role-status-pill { background: #0284c7; color: #fff; }
+
+  .actor-edit-row {
+    display: flex; gap: 6px; width: 100%; margin-top: 4px;
+  }
+  .actor-name-input {
+    width: 100%; padding: 4px 7px; border-radius: 7px; font-size: 12.5px;
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2); color: #fff;
+    text-align: center; font-family: inherit;
+  }
+  .photo-btn {
+    padding: 4px 8px; border-radius: 7px; font-size: 12px; cursor: pointer;
+    background: rgba(240,199,110,0.2); border: 1px solid rgba(240,199,110,0.5); color: var(--gold-soft);
+    white-space: nowrap;
+  }
+  .photo-btn:hover { background: rgba(240,199,110,0.35); }
+
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn {
+    padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #f5ebd6;
+    font-family: inherit; transition: 0.15s;
+  }
+  .chip-btn:hover { background: rgba(240,199,110,0.25); border-color: var(--gold); }
+  .chip-btn.selected { background: var(--gold); color: #241214; border-color: var(--gold); }
+
+  .options-row {
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+  }
+  .opt-label {
+    display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: #f0e4d0; cursor: pointer;
+  }
+  .opt-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: #f59e0b; cursor: pointer; }
+  select.clean-select {
+    padding: 7px 12px; border-radius: 10px; font-size: 14px; font-family: inherit;
+    background: #28191e; color: #fff; border: 1px solid rgba(240,199,110,0.45);
+  }
+
+  .launch-bar {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center;
+    margin-top: 24px;
+  }
+  .btn-primary {
+    padding: 15px 38px; border-radius: 999px; font-size: 19px; font-weight: 800; cursor: pointer;
+    background: linear-gradient(135deg, #d97706, #b91c1c);
+    color: #fffaf0; border: 2px solid var(--gold);
+    box-shadow: 0 8px 28px rgba(185, 28, 28, 0.45);
+    font-family: inherit; transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(240,199,110,0.35); }
+  .btn-secondary {
+    padding: 13px 26px; border-radius: 999px; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #f5e9d4; border: 1.5px solid rgba(240,199,110,0.45);
+    font-family: inherit;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.16); }
+
+  /* ================= STAGE / PROJECTOR VIEW ================= */
+  #stageView {
+    display: none;
+    position: relative;
+    width: 100vw; height: 100vh;
+    background: #0e0a0c;
+    overflow: hidden;
+  }
+  #stageCanvas {
+    position: relative;
+    width: 100%; height: 100%;
+    background-size: cover; background-position: center;
+    transition: background-image 0.35s ease;
+  }
+  .bg-scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(12,8,12,0.72) 0%, rgba(12,8,12,0.18) 38%, rgba(12,8,12,0.22) 68%, rgba(12,8,12,0.78) 100%);
+  }
+  .bg-scrim.dark-full { background: rgba(12,8,12,0.52); }
+
+  /* Top Act Header */
+  .stage-header {
+    position: absolute; top: 24px; left: 36px; right: 36px; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .stage-header-left { display: flex; align-items: center; gap: 16px; }
+  .act-pill {
+    padding: 8px 22px; border-radius: 999px; font-size: clamp(16px, 1.5vw, 22px); font-weight: 800;
+    background: #b02424; color: #fff; letter-spacing: 2px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .act-title {
+    font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; color: var(--gold-soft);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+  }
+  .time-pill {
+    padding: 7px 18px; border-radius: 999px; font-size: clamp(14px, 1.25vw, 19px);
+    background: rgba(25, 18, 22, 0.85); color: var(--gold); border: 1px solid rgba(240,199,110,0.4);
+  }
+
+  /* Center Scene Content */
+  #sceneContent {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 84px 48px 110px;
+  }
+  body.rehearsal-mode #sceneContent { padding-bottom: 220px; }
+
+  /* Cover & Finale */
+  .cover-badge {
+    padding: 9px 28px; border-radius: 999px; font-size: clamp(16px, 1.6vw, 24px); font-weight: 700;
+    background: rgba(140, 22, 22, 0.92); color: #ffe498; border: 1.5px solid var(--gold);
+    margin-bottom: 22px;
+  }
+  .cover-title {
+    font-size: clamp(46px, 7.2vw, 108px); font-weight: 900; color: #ffeeb9;
+    text-shadow: 0 6px 28px rgba(0,0,0,0.72); text-align: center;
+  }
+  .cover-sub {
+    font-size: clamp(20px, 2.3vw, 34px); color: #fff8ec; margin-top: 18px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8); text-align: center;
+  }
+  .finale-box {
+    margin-top: 26px; padding: 28px 46px; border-radius: 22px;
+    background: rgba(75, 16, 18, 0.92); border: 2.5px solid var(--gold);
+    text-align: center; font-size: clamp(22px, 2.4vw, 36px); font-weight: 700; line-height: 1.65;
+    color: #fff8e8; max-width: 960px;
+  }
+
+  /* Cast Board (Slide 2) */
+  .cast-board {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    width: min(1220px, 94vw);
+  }
+  @media (max-width: 820px) { .cast-board { grid-template-columns: repeat(2, 1fr); } }
+  .cast-card {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 18px; border-radius: 18px;
+    background: rgba(36, 18, 22, 0.92); border: 2px solid rgba(228, 184, 96, 0.8);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .cast-card img {
+    width: clamp(72px, 8vw, 114px); height: clamp(72px, 8vw, 114px);
+    border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    border: 3px solid var(--gold);
+  }
+  .cast-card-role { font-size: clamp(20px, 2vw, 28px); font-weight: 800; color: #ffecb2; }
+  .cast-card-tag { font-size: clamp(13px, 1.15vw, 16px); color: #eee2d2; margin: 5px 0 8px; }
+  .cast-card-actor {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: rgba(98, 38, 46, 0.9); color: #fff8e6; font-size: clamp(13px, 1.15vw, 16px); font-weight: 700;
+  }
+
+  /* Scripture & Sermon Cards */
+  .scripture-card {
+    width: min(1040px, 90vw); padding: 36px 46px; border-radius: 24px;
+    background: rgba(24, 20, 28, 0.92); border: 2.5px solid var(--gold);
+    text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.55);
+  }
+  .scripture-text {
+    font-size: clamp(24px, 3vw, 42px); font-weight: 800; color: #fff6de; line-height: 1.55;
+  }
+  .scripture-ref {
+    margin-top: 18px; text-align: right; font-size: clamp(18px, 1.9vw, 28px); color: var(--gold);
+  }
+  .scripture-takeaway {
+    margin-top: 22px; font-size: clamp(17px, 1.7vw, 24px); color: #ffe09a; font-weight: 700; text-align: center;
+  }
+
+  /* Phone Wallpaper (Colossians 3:23-24) */
+  .wallpaper-layout {
+    display: flex; align-items: center; justify-content: center; gap: 40px; width: min(1160px, 94vw);
+  }
+  .wallpaper-side {
+    flex: 1; font-size: clamp(20px, 2.2vw, 32px); font-weight: 800; line-height: 1.55;
+  }
+  .phone-mockup {
+    width: min(370px, 42vw); padding: 26px 22px; border-radius: 36px;
+    background: #141a26; border: 4px solid #d7b976;
+    text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+  }
+  .phone-clock { font-size: clamp(36px, 4vw, 54px); font-weight: 800; color: #fff8e8; }
+  .phone-date { font-size: 16px; color: #e1c891; margin-bottom: 18px; }
+  .phone-verse-box {
+    padding: 18px 16px; border-radius: 18px;
+    background: #20283a; border: 1.5px solid #af9158;
+    font-size: clamp(16px, 1.45vw, 21px); line-height: 1.6; color: #fff8e6; font-weight: 700;
+  }
+
+  /* Sermon Draft Error Page */
+  .sermon-doc {
+    width: min(1020px, 92vw); padding: 28px 36px; border-radius: 18px;
+    background: #faf6ec; border: 3px solid #b9914e; color: #2a201c;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+  }
+  .sermon-doc h3 { font-size: clamp(24px, 2.6vw, 36px); text-align: center; }
+  .sermon-doc .meta { text-align: center; color: #78695f; font-size: 18px; margin: 6px 0 18px; }
+  .sermon-err {
+    position: relative; padding: 18px 22px; border-radius: 14px; margin-bottom: 16px;
+    background: #ffeaea; border: 3px solid #d72626;
+    font-size: clamp(19px, 2vw, 28px); font-weight: 800; color: #af1212; line-height: 1.5;
+  }
+  .err-tag {
+    display: inline-block; margin-bottom: 6px; padding: 3px 12px; border-radius: 999px;
+    background: #d22020; color: #fff; font-size: 14px; font-weight: 700;
+  }
+
+  /* Act 3 Alarm Phone */
+  .alarm-stage {
+    width: 100%; height: 100%; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #24080c; animation: alarmBg 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes alarmBg { from { background: #1d070a; } to { background: #4a0d14; } }
+  .alarm-phone {
+    width: min(920px, 88vw); padding: 26px 30px; border-radius: 30px;
+    background: #12141a; border: 5px solid #ef4444;
+    box-shadow: 0 0 50px rgba(239, 68, 68, 0.45);
+  }
+  .alarm-banner {
+    padding: 18px 24px; border-radius: 18px; background: #dc2626; color: #fff;
+    font-size: clamp(24px, 3vw, 44px); font-weight: 900; text-align: center;
+    margin-bottom: 18px;
+  }
+  .alarm-card {
+    padding: 20px 26px; border-radius: 18px; background: #20222c; border: 2px solid #8c2d2d;
+    font-size: clamp(17px, 1.9vw, 27px); line-height: 1.65;
+  }
+  .alarm-counter {
+    font-size: clamp(32px, 4vw, 58px); font-weight: 900; color: #ff4e4e; margin-left: 10px;
+  }
+  .alarm-call {
+    margin-top: 18px; padding: 16px 24px; border-radius: 18px;
+    background: #16a34a; color: #fff; font-size: clamp(19px, 2vw, 28px); font-weight: 800; text-align: center;
+  }
+
+  /* Act 5 WeChat Interactive Window */
+  .wechat-shell {
+    width: min(1080px, 92vw); height: min(620px, 68vh);
+    border-radius: 22px; overflow: hidden;
+    background: #ededed; border: 3px solid #505a6e;
+    display: flex; flex-direction: column;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.6);
+  }
+  .wc-head {
+    background: #f7f7f7; border-bottom: 1.5px solid #d7d7d7;
+    padding: 15px 24px; font-size: clamp(20px, 2vw, 28px); font-weight: 800; color: #191919;
+  }
+  .wc-body {
+    flex: 1; padding: 18px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+  }
+  .wc-row { display: flex; align-items: flex-start; gap: 14px; animation: popIn 0.25s ease; }
+  .wc-row.mine { flex-direction: row-reverse; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .wc-av {
+    width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: #fff;
+  }
+  .wc-name { font-size: 14px; color: #737373; font-weight: 700; margin-bottom: 4px; }
+  .wc-bubble {
+    max-width: 740px; padding: 12px 18px; border-radius: 14px;
+    background: #fff; color: #191919; font-size: clamp(18px, 1.75vw, 24px); line-height: 1.48;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .wc-row.mine .wc-bubble { background: var(--wechat-bubble); }
+  .wc-input-bar {
+    background: #f7f7f7; border-top: 1.5px solid #d4d4d4;
+    padding: 12px 18px; display: flex; align-items: center; gap: 12px;
+  }
+  .wc-input-box {
+    flex: 1; min-height: 58px; padding: 10px 16px; border-radius: 12px;
+    background: #fff; border: 1.5px solid #d7d7d7; color: #1e1e1e;
+    font-size: clamp(16px, 1.5vw, 21px); line-height: 1.4;
+  }
+  .wc-send-btn {
+    padding: 12px 24px; border-radius: 12px; font-size: 20px; font-weight: 800;
+    background: #c8cdc8; color: #fff; border: none;
+  }
+  .wc-send-btn.ready { background: var(--wechat-green); }
+
+  /* Mom Golden Highlight Overlay */
+  .mom-gold-card {
+    width: min(1040px, 90vw); padding: 44px 52px; border-radius: 26px;
+    background: rgba(44, 24, 28, 0.96); border: 4px solid var(--gold);
+    text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+    animation: popIn 0.5s ease;
+  }
+
+  /* Bottom Banner for Atmosphere Slides */
+  .bottom-summary-bar {
+    position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+    width: min(1140px, 90vw); padding: 14px 28px; border-radius: 16px;
+    background: rgba(28, 18, 20, 0.88); border: 1.5px solid rgba(235, 190, 102, 0.75);
+    font-size: clamp(16px, 1.5vw, 22px); font-weight: 700; color: #fff0cd; text-align: center;
+  }
+  body.rehearsal-mode .bottom-summary-bar { display: none; }
+
+  /* ================= REHEARSAL TELEPROMPTER DOCK ================= */
+  #teleprompter {
+    display: none;
+    position: absolute; left: 24px; right: 24px; bottom: 18px; z-index: 20;
+    padding: 16px 24px; border-radius: 20px;
+    background: rgba(16, 12, 18, 0.94);
+    border: 2px solid rgba(240, 199, 110, 0.45);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+  }
+  body.rehearsal-mode #teleprompter { display: block; }
+  #teleprompter.your-turn {
+    border-color: #fbbf24;
+    background: linear-gradient(135deg, rgba(64, 28, 12, 0.96), rgba(32, 14, 20, 0.96));
+    box-shadow: 0 0 36px rgba(251, 191, 36, 0.45);
+  }
+  .tp-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .tp-speaker {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tp-role-badge {
+    padding: 4px 14px; border-radius: 999px; font-size: 16px; font-weight: 800; color: #fff;
+  }
+  .tp-turn-flag {
+    padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800;
+    background: #fbbf24; color: #241004;
+  }
+  .tp-ai-flag {
+    padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid #38bdf8;
+  }
+  .tp-stage-dir { font-size: 14px; color: #d6c3a5; font-style: italic; }
+  .tp-line {
+    font-size: clamp(20px, 2.2vw, 30px); font-weight: 700; color: #fffaf0; line-height: 1.48;
+  }
+  .tp-line.is-masked {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 18px; border-radius: 14px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px dashed rgba(251, 191, 36, 0.55);
+    color: #fcd34d; font-size: clamp(17px, 1.8vw, 22px); font-weight: 600;
+  }
+  .tp-line.is-masked:hover { background: rgba(251, 191, 36, 0.14); }
+  .tp-peek-hint { font-size: 14px; color: #e5d5bc; font-weight: 500; white-space: nowrap; }
+  .tp-footer {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.12);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 13.5px; color: #c8b89f;
+  }
+  .tp-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tp-btn {
+    padding: 6px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    font-family: inherit;
+  }
+  .tp-btn:hover { background: rgba(240,199,110,0.3); border-color: var(--gold); }
+  .tp-btn.primary { background: #d97706; border-color: var(--gold); }
+
+  /* Subtle floating HUD in top-right (auto-fades in Live Mode unless hovered!) */
+  #hudBar {
+    position: absolute; top: 14px; right: 18px; z-index: 30;
+    display: flex; align-items: center; gap: 8px;
+    transition: opacity 0.25s;
+  }
+  body.live-mode #hudBar { opacity: 0.14; }
+  body.live-mode #hudBar:hover { opacity: 1; }
+  .hud-btn {
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    background: rgba(15, 12, 16, 0.8); color: #f5ebd6; border: 1px solid rgba(240,199,110,0.45);
+    font-family: inherit;
+  }
+  .hud-btn:hover { background: rgba(168, 32, 36, 0.9); }
+
+  /* Subtle live-mode indicator toast when a human voiceover cue is active */
+  #liveCueToast {
+    display: none;
+    position: absolute; bottom: 18px; right: 24px; z-index: 25;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(20, 14, 18, 0.82); border: 1px solid rgba(240,199,110,0.5);
+    font-size: 14px; color: var(--gold-soft);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SETUP / CONTROL VIEW ==================== -->
+<div id="setupView">
+  <div class="setup-wrap">
+    <div class="hero-bar">
+      <div>
+        <h1>🎭《我「AI」我家》互動排練與演出控制台</h1>
+        <p>支援「一個人在家分角色 AI 對戲排練」＋「教會正式演出全屏投影（聲優自由開關＋遙控器控制）」</p>
+      </div>
+      <div class="quick-btns">
+        <a class="chip-btn" style="text-decoration:none;" href="./%E6%88%91AI%E6%88%91%E5%AE%B6_%E5%8A%87%E6%9C%AC%E5%88%9D%E7%A8%BF_%E6%89%8B%E6%A9%9F%E5%A4%A7%E5%AD%97%E7%89%88.pdf" target="_blank">📱 手機大字劇本 PDF</a>
+        <a class="chip-btn" style="text-decoration:none;" href="./%E9%9F%B3%E6%8E%A7%E8%88%87%E6%8A%95%E5%BD%B1%E6%93%8D%E4%BD%9C%E6%8C%87%E5%8D%97_%E6%89%8B%E6%A9%9F%E5%A4%A7%E5%AD%97%E7%89%88.pdf" target="_blank">🎛 音控指南 PDF</a>
+        <a class="chip-btn" style="text-decoration:none;" href="./%E6%88%91AI%E6%88%91%E5%AE%B6_%E5%8A%87%E6%9C%AC%E5%88%9D%E7%A8%BF.docx" download>📝 Word 劇本</a>
+        <a class="chip-btn" style="text-decoration:none;" href="./%E6%88%91AI%E6%88%91%E5%AE%B6_%E8%88%9E%E5%8F%B0%E6%8A%95%E5%BD%B1.pptx" download>📽 投影 PPTX</a>
+        <button class="chip-btn" onclick="resetDefaults()">↺ 恢復預設</button>
+      </div>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="mode-tabs">
+      <button class="mode-card active" id="modeRehearsalBtn" onclick="selectMode('rehearsal')">
+        <div class="mode-title">🏠 個人排練模式（在家對戲）</div>
+        <div class="mode-desc">選擇您要練習的角色：<strong>您的台詞自動靜音＋高亮大字提詞</strong>，其他所有角色自動播放 AI 語音跟您對戲！</div>
+      </button>
+      <button class="mode-card" id="modeLiveBtn" onclick="selectMode('live')">
+        <div class="mode-title">🎬 正式演出模式（教會全屏投影）</div>
+        <div class="mode-desc">大屏幕純淨投影（隱藏提詞器），遙控器按一下就切幕或觸發聲優！<strong>有真人參與配音的聲優可直接關閉其 AI 語音</strong>。</div>
+      </button>
+    </div>
+
+    <!-- Stage Characters Section -->
+    <div class="panel-section">
+      <div class="section-head">
+        <h2 id="stageSectionTitle">1. 選擇您要排練的角色（點擊卡片切換「真人／AI 語音」）</h2>
+        <div class="quick-btns" id="stageQuickBtns">
+          <button class="chip-btn" onclick="setAllStageAI()">全劇 AI 自動試聽</button>
+          <button class="chip-btn" onclick="setAllStageHuman()">舞台 6 人全真人</button>
+        </div>
+      </div>
+      <p class="section-hint" style="margin-bottom:12px;">
+        💡 橘框「🎤 真人演出／我要排練」＝關閉該角色 AI 語音；藍框「🤖 AI 語音代唸」＝自動播放 AI 錄音。您也可以直接在下方上傳頭像照片與填寫演員名字（將自動顯示於第 2 頁《登場人物介紹》）。
+      </p>
+      <div class="role-grid" id="stageRoleGrid"></div>
+    </div>
+
+    <!-- Voiceover Characters Section -->
+    <div class="panel-section">
+      <div class="section-head">
+        <h2>2. 幕後聲優設定（若有真人同工參與現場配音，請點擊切換為「真人配音／關閉 AI」）</h2>
+        <div class="quick-btns">
+          <button class="chip-btn" onclick="setAllVO(true)">聲優全開 AI 語音</button>
+          <button class="chip-btn" onclick="setAllVO(false)">聲優全改真人配音</button>
+        </div>
+      </div>
+      <div class="role-grid" id="voRoleGrid"></div>
+    </div>
+
+    <!-- Playback Options -->
+    <div class="panel-section">
+      <div class="section-head">
+        <h2>3. 排練與播放選項</h2>
+      </div>
+      <div class="options-row">
+        <label class="opt-label" id="maskModeWrap">
+          背詞模式：
+          <select class="clean-select" id="selMaskMode" onchange="saveSettings()">
+            <option value="show">👀 顯示全部台詞（熟悉劇本）</option>
+            <option value="hide_mine">🙈 隱藏我的台詞（盲背自測）</option>
+            <option value="hide_all">🎭 全隱藏・純聽音對戲（實戰脫稿）</option>
+          </select>
+        </label>
+        <label class="opt-label" id="autoNextWrap">
+          <input type="checkbox" id="chkAutoNext" checked onchange="saveSettings()">
+          排練時：其他角色 AI 說完自動接下一句（輪到您才暫停）
+        </label>
+        <label class="opt-label">
+          起始位置：
+          <select class="clean-select" id="selStartAct">
+            <option value="0">從頭開始（片頭＋演員介紹）</option>
+            <option value="act1">第一幕：手機裡的「魔鏡」</option>
+            <option value="act2">第二幕：養生茶與「煮手機」</option>
+            <option value="act3">第三幕：除夕夜「連鎖崩潰」</option>
+            <option value="act4">第四幕：作業、PNCC Care 與講道稿</option>
+            <option value="act5">第五幕：除夕團圓飯與微信群</option>
+            <option value="finale">劇終：新春祝福謝幕</option>
+          </select>
+        </label>
+        <label class="opt-label">
+          AI 語速：
+          <select class="clean-select" id="selRate" onchange="saveSettings()">
+            <option value="0.85">0.85x 慢速背詞</option>
+            <option value="1.0" selected>1.0x 標準語速</option>
+            <option value="1.15">1.15x 緊湊流暢</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="launch-bar">
+      <button class="btn-primary" onclick="startShow(false)">▶ 開始播放（進入舞台視窗）</button>
+      <button class="btn-secondary" onclick="startShow(true)">⛶ 直接全屏啟動（推薦教會投影）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== STAGE / PROJECTOR VIEW ==================== -->
+<div id="stageView">
+  <div id="stageCanvas">
+    <div class="bg-scrim" id="bgScrim"></div>
+
+    <!-- Top-Right Subtle HUD -->
+    <div id="hudBar">
+      <button class="hud-btn" onclick="prevStep()" title="上一步 (←)">◀ 上步</button>
+      <button class="hud-btn" onclick="replayCurrent()" title="重播 (R)">🔁 重播</button>
+      <button class="hud-btn" onclick="toggleFullscreen()" title="全屏 (F)">⛶ 全屏</button>
+      <button class="hud-btn" onclick="exitToSetup()" title="返回設定 (Esc)">⚙ 設定</button>
+    </div>
+
+    <!-- Act Header -->
+    <div class="stage-header" id="stageHeader" style="display:none;">
+      <div class="stage-header-left">
+        <div class="act-pill" id="actPill">第 一 幕</div>
+        <div class="act-title" id="actTitle">手機裡的「魔鏡」</div>
+      </div>
+      <div class="time-pill" id="timePill">除夕 5:00 PM</div>
+    </div>
+
+    <!-- Main Dynamic Visual Stage -->
+    <div id="sceneContent"></div>
+
+    <!-- Live Mode Subtle Cue Indicator -->
+    <div id="liveCueToast"></div>
+
+    <!-- Rehearsal Teleprompter Dock -->
+    <div id="teleprompter">
+      <div class="tp-top">
+        <div class="tp-speaker">
+          <span class="tp-role-badge" id="tpRoleBadge">母親</span>
+          <span class="tp-turn-flag" id="tpTurnFlag" style="display:none;">🎤 輪到您說台詞！說完按空白鍵／遙控器繼續</span>
+          <span class="tp-ai-flag" id="tpAiFlag" style="display:none;">🤖 AI 對戲播放中…</span>
+          <span class="tp-stage-dir" id="tpStageDir"></span>
+        </div>
+        <div id="tpProgress" style="font-size:13.5px; color:#d8c8ae;">1 / 85</div>
+      </div>
+      <div class="tp-line" id="tpLine" onclick="event.stopPropagation(); togglePeekIfMasked()"></div>
+      <div class="tp-footer">
+        <div id="tpNextHint">下一句：—</div>
+        <div class="tp-controls">
+          <button class="tp-btn" id="btnCycleMask" onclick="event.stopPropagation(); cycleMaskMode()" title="切換隱藏台詞模式">🙈 背詞：顯示</button>
+          <button class="tp-btn" id="btnPeek" onclick="event.stopPropagation(); togglePeek()" title="偷看／隱藏本句 (H)" style="display:none;">👀 偷看提詞 (H)</button>
+          <button class="tp-btn" id="btnDemo" onclick="event.stopPropagation(); playDemoVoice()" title="試聽本句 AI 示範 (V)" style="display:none;">🔊 聽示範 (V)</button>
+          <button class="tp-btn" onclick="event.stopPropagation(); prevStep()">⏮ 上一句</button>
+          <button class="tp-btn" onclick="event.stopPropagation(); replayCurrent()">🔁 重播</button>
+          <button class="tp-btn primary" onclick="event.stopPropagation(); nextStep()">⏭ 下一句（空白鍵 / 遙控器）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="photoUploader" accept="image/*" style="display:none;">
+
+<script>
+/* =====================================================================
+ * 1. ROLE METADATA & PERSISTENT SETTINGS
+ * ===================================================================== */
+const STAGE_ROLES = [
+  { id: "dad",      name: "父親",       short: "父親", tag: "美國程序員・效率控",     color: "#2563eb", defaultAvatar: "assets/avatar_dad.png" },
+  { id: "mom",      name: "母親",       short: "母親", tag: "持家細心・聖經把關人",   color: "#dc2626", defaultAvatar: "assets/avatar_mom.png" },
+  { id: "son",      name: "兒子",       short: "兒子", tag: "初中生・把AI當魔鏡",     color: "#059669", defaultAvatar: "assets/avatar_son.png" },
+  { id: "daughter", name: "女兒",       short: "女兒", tag: "高中生・人間清醒觀察家", color: "#9333ea", defaultAvatar: "assets/avatar_daughter.png" },
+  { id: "grandpa",  name: "爺爺",       short: "爺爺", tag: "護妻長輩・堅信老辦法",   color: "#b45309", defaultAvatar: "assets/avatar_grandpa.png" },
+  { id: "grandma",  name: "奶奶",       short: "奶奶", tag: "幽默捧哏・氣氛擔當",     color: "#be185d", defaultAvatar: "assets/avatar_grandma.png" },
+];
+
+const VO_ROLES = [
+  { id: "anchor_a",  name: "主播甲（養生）", icon: "📱", color: "#475569" },
+  { id: "anchor_b",  name: "主播乙（推娃）", icon: "📢", color: "#334155" },
+  { id: "ai",        name: "AI 語音助手",   icon: "🤖", color: "#0e7490" },
+  { id: "colleague", name: "同事老王",      icon: "📞", color: "#c2410c" },
+  { id: "brother_a", name: "微信 A 弟兄",   icon: "💬", color: "#2563eb" },
+  { id: "sister_b",  name: "微信 B 姊妹",   icon: "💬", color: "#db2777" },
+  { id: "brother_c", name: "微信 C 弟兄",   icon: "💬", color: "#0d9488" },
+];
+
+const ROLE_MAP = {};
+STAGE_ROLES.forEach(r => ROLE_MAP[r.id] = r);
+VO_ROLES.forEach(r => ROLE_MAP[r.id] = r);
+ROLE_MAP["all"] = { id: "all", name: "全體演員齊聲", color: "#b91c1c" };
+ROLE_MAP["sfx"] = { id: "sfx", name: "舞台轉場／音效", color: "#92400e" };
+
+let state = {
+  mode: "rehearsal", // 'rehearsal' | 'live'
+  // true = play AI voice, false = human live voice (mute AI)
+  aiEnabled: {
+    dad: false, mom: true, son: true, daughter: true, grandpa: true, grandma: true,
+    anchor_a: true, anchor_b: true, ai: true, colleague: true,
+    brother_a: true, sister_b: true, brother_c: true,
+  },
+  actorNames: { dad: "", mom: "", son: "", daughter: "", grandpa: "", grandma: "" },
+  actorAvatars: {},
+  maskMode: "show", // 'show' | 'hide_mine' | 'hide_all'
+  autoNext: true,
+  rate: 1.0,
+};
+
+let peekRevealed = false;
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("woAiWoJia_settings_v1") || "null");
+    if (saved) {
+      state.mode = saved.mode || state.mode;
+      state.aiEnabled = Object.assign({}, state.aiEnabled, saved.aiEnabled || {});
+      state.actorNames = Object.assign({}, state.actorNames, saved.actorNames || {});
+      state.actorAvatars = saved.actorAvatars || {};
+      if (saved.maskMode) state.maskMode = saved.maskMode;
+      if (typeof saved.autoNext === "boolean") state.autoNext = saved.autoNext;
+      if (saved.rate) state.rate = saved.rate;
+    }
+  } catch (e) {}
+}
+function saveSettings() {
+  const selMask = document.getElementById("selMaskMode");
+  if (selMask) state.maskMode = selMask.value || "show";
+  state.autoNext = document.getElementById("chkAutoNext").checked;
+  state.rate = parseFloat(document.getElementById("selRate").value) || 1.0;
+  try { localStorage.setItem("woAiWoJia_settings_v1", JSON.stringify(state)); } catch (e) {}
+}
+function resetDefaults() {
+  localStorage.removeItem("woAiWoJia_settings_v1");
+  location.reload();
+}
+
+/* =====================================================================
+ * 2. FULL PLAY TIMELINE (ALL 14 SCENES + ALL 70+ DIALOGUE & VO LINES)
+ *    kind: 'slide' | 'line' | 'vo' | 'alarm' | 'wechat_msg' | 'mom_anim' | 'bgm'
+ *    liveStop: whether Live Performance Mode pauses here for a remote click
+ * ===================================================================== */
+const FULL_TIMELINE = [
+  // --- COVER & CAST ---
+  { id: "S01", act: "cover", kind: "slide", scene: "cover", liveStop: true,
+    role: "sfx", dir: "開演前片頭頁面", text: "《我「AI」我家》2027 春節團契聯歡短劇（按空白鍵／遙控器進入登場人物介紹）" },
+  { id: "S02", act: "cast", kind: "slide", scene: "cast", liveStop: true,
+    role: "sfx", dir: "主持人介紹登場演員", text: "登場人物介紹（按空白鍵／遙控器進入第一幕）" },
+
+  // --- ACT 1 ---
+  { id: "S03", act: "act1", kind: "slide", scene: "act1", liveStop: true,
+    role: "sfx", dir: "【第一幕】母親帶背書包的兒子上場，奶奶在桌邊擺碗筷", text: "第一幕：手機裡的「魔鏡」（除夕 5:00 PM）" },
+  { id: "L01", act: "act1", kind: "line", scene: "act1", role: "mom", audio: "audio/lines/L01.mp3",
+    dir: "急匆匆放菜", text: "快洗手寫作業！今晚雖然過年，明天還得上學呢。我去煮飯，等你爸帶爺爺從診所回來就開飯。" },
+  { id: "L02", act: "act1", kind: "line", scene: "act1", role: "grandma", optional: "grandma", audio: "audio/lines/L02.mp3",
+    dir: "搖頭笑", text: "哎喲，喝杯養生茶都能喝進診所，這茶勁兒夠大的！" },
+  { id: "L03", act: "act1", kind: "line", scene: "act1", role: "mom", audio: "audio/lines/L03.mp3",
+    dir: "自責嘆氣，退到一側掏出手機刷短視頻", text: "媽，別提了，怪我大意……我先去洗菜。" },
+  { id: "V01a", act: "act1", kind: "vo", scene: "act1", liveStop: true, role: "anchor_a", audio: "audio/01a_act1_anchor_a.mp3",
+    dir: "手機短視頻外放（誇張喊麥）", text: "家人們！超市裡這三種菜千萬別吃！全是科技與狠活！" },
+  { id: "V01b", act: "act1", kind: "vo", scene: "act1", liveStop: false, chainWithPrev: true, sfxBefore: "audio/sfx_swipe.mp3",
+    role: "anchor_b", audio: "audio/01b_act1_anchor_b.mp3",
+    dir: "滑屏切換下一條短視頻", text: "美國華人家長醒醒！別人家娃初中都用 AI 搞科研爬藤了，你家娃還在背單詞？要落後啦！" },
+  { id: "L04", act: "act1", kind: "line", scene: "act1", role: "mom", audio: "audio/lines/L04.mp3",
+    dir: "越聽臉越苦，碎碎念下場去廚房", text: "這不能吃，那不能吃……這飯讓我怎麼做呀？" },
+  { id: "L05", act: "act1", kind: "line", scene: "act1", role: "son", audio: "audio/lines/L05.mp3",
+    dir: "確認媽媽走了，拿手機當魔鏡擺誇張姿勢", text: "AI, AI, on the phone, who is the cleverest in the town? 魔鏡魔鏡，全鎮誰最聰明？" },
+  { id: "V02", act: "act1", kind: "vo", scene: "act1", liveStop: true, role: "ai", audio: "audio/02_act1_ai_1.mp3",
+    dir: "AI 語音助手（超甜拍馬屁）", text: "親愛的主人，那還用問？當然是您呀！您的聰明才智，連全宇宙都在為您鼓掌！" },
+  { id: "L06", act: "act1", kind: "line", scene: "act1", role: "son", audio: "audio/lines/L06.mp3",
+    dir: "樂開花，對著手機下指令", text: "哇塞，太會聊天了！來，幫我寫篇歷史短文（essay），題目是《獨立宣言》，重點誇誇華盛頓怎麼簽字的！記住啊，寫得像普通初中生一點，別用大詞，免得老師查出是 AI 寫的！" },
+  { id: "V03", act: "act1", kind: "vo", scene: "act1", liveStop: true, role: "ai", audio: "audio/03_act1_ai_2.mp3",
+    dir: "AI 語音助手", text: "沒問題！您這個角度簡直太有洞察力了！馬上生成！" },
+  { id: "L07", act: "act1", kind: "line", scene: "act1", role: "son", audio: "audio/lines/L07.mp3",
+    dir: "順嘴加一句", text: "對了，順便幫我想個理由，解釋一下我房間為什麼那麼亂！" },
+  { id: "V04", act: "act1", kind: "vo", scene: "act1", liveStop: true, role: "ai", audio: "audio/04_act1_ai_3.mp3",
+    dir: "AI 語音助手", text: "您可以告訴媽媽：這不是亂，這是『創意發散型空間佈局』！" },
+  { id: "L08", act: "act1", kind: "line", scene: "act1", role: "son", audio: "audio/lines/L08.mp3",
+    dir: "豎起大拇指，得意抄作業", text: "絕了！這就叫「聰明幹活，不傻幹活」（work smarter, not harder）！" },
+
+  // --- ACT 2 ---
+  { id: "S04", act: "act2", kind: "slide", scene: "act2", liveStop: true,
+    role: "sfx", dir: "【第二幕】父親扶著拿藥袋的爺爺進門，奶奶迎上去", text: "第二幕：養生茶與「煮手機」（除夕 5:30 PM）" },
+  { id: "L09", act: "act2", kind: "line", scene: "act2", role: "grandpa", audio: "audio/lines/L09.mp3",
+    dir: "拉住父親，壓低聲音叮囑", text: "記住了啊，待會兒不許說你媳婦！大過年的，她也是為了我好。" },
+  { id: "L10", act: "act2", kind: "line", scene: "act2", role: "dad", audio: "audio/lines/L10.mp3",
+    dir: "笑著拍拍爺爺背", text: "爸，您放心，我哪敢說她呀！醫生也說沒大事，就是頭暈。她就是太輕信 AI 了。" },
+  { id: "L11", act: "act2", kind: "line", scene: "act2", role: "grandma", optional: "grandma", audio: "audio/lines/L11.mp3",
+    dir: "遞上一杯水", text: "老頭子快喝白開水！這玩意兒沒副作用！" },
+  { id: "L12", act: "act2", kind: "line", scene: "act2", role: "grandpa", audio: "audio/lines/L12.mp3",
+    dir: "笑著自嘲", text: "可不是嘛，兩口養生茶，差點把我送走！" },
+  { id: "L13", act: "act2", kind: "line", scene: "act2", role: "mom", audio: "audio/lines/L13.mp3",
+    dir: "連忙出來，滿臉愧疚遞毛巾", text: "爸，對不起！我問 AI 老人降壓喝什麼茶，它誇得跟神仙水一樣，哪想到跟您的降壓藥相沖啊！" },
+  { id: "L14", act: "act2", kind: "line", scene: "act2", role: "grandpa", audio: "audio/lines/L14.mp3",
+    dir: "擺手笑", text: "沒事兒沒事兒！" },
+  { id: "L15", act: "act2", kind: "line", scene: "act2", role: "mom", audio: "audio/lines/L15.mp3",
+    dir: "認真看向大家，點出第一個要點", text: "我今天算長記性了：AI 能幫我們查資料，但它不替我們的命負責！該自己核實、審查的，一步都不能省！" },
+  { id: "L16", act: "act2", kind: "line", scene: "act2", role: "dad", audio: "audio/lines/L16.mp3",
+    dir: "揉肚子", text: "說得太對了！老婆，餓扁了，晚飯幾點開席呀？" },
+  { id: "L17a", act: "act2", kind: "line", scene: "act2", role: "mom", audio: "audio/lines/L17a.mp3",
+    dir: "瞬間崩潰", text: "開什麼席呀！我剛刷了一圈 AI 養生帖——說雞肉含抗生素，大魚裡重金屬超標！" },
+  { id: "L17b", act: "act2", kind: "line", scene: "act2", role: "grandma", audio: "audio/lines/L17b.mp3",
+    dir: "一臉驚訝跟著補刀", text: "哎喲！那青菜雞蛋總能吃吧？" },
+  { id: "L17c", act: "act2", kind: "line", scene: "act2", role: "mom", audio: "audio/lines/L17c.mp3",
+    dir: "左手舉青菜，右手舉雞蛋", text: "青菜說有農藥，雞蛋說膽固醇高，這個不潔淨、那個有激素……廚房裡沒一樣能下鍋的！要不今晚我煮兩部手機給你們吃得了？！" },
+  { id: "L18", act: "act2", kind: "line", scene: "act2", role: "grandma", optional: "grandma", audio: "audio/lines/L18.mp3",
+    dir: "拍手笑", text: "行啊！手機高溫殺毒，絕對「潔淨」！" },
+  { id: "L19", act: "act2", kind: "line", scene: "act2", role: "dad", audio: "audio/lines/L19.mp3",
+    dir: "笑著拿過她手機放下，輕拍肩膀", text: "老婆，別被那些嚇唬人的算法帶偏了。注意衛生是應該的，但別活在焦慮裡。聖經怎麼說的？" },
+  { id: "S05", act: "act2", kind: "slide", scene: "scr_tim", liveStop: true,
+    role: "sfx", dir: "大屏幕展示經文：提摩太前書 4:4–5", text: "「凡神所造的物都是好的，若感謝著領受，就沒有一樣可棄的，都因神的道和人的祈求成為聖潔了。」——提摩太前書 4:4–5" },
+  { id: "L20", act: "act2", kind: "line", scene: "scr_tim", role: "dad", audio: "audio/lines/L20.mp3",
+    dir: "溫柔地", text: "神賜給我們的食物都是潔淨的。只要正規安全，咱們帶著感恩的心領受，高高興興開飯！" },
+  { id: "L21", act: "act2", kind: "line", scene: "scr_tim", role: "mom", audio: "audio/lines/L21.mp3",
+    dir: "鬆口氣笑了，轉身準備下鍋", text: "對！差點又掉進焦慮坑裡。我這就去下鍋！" },
+
+  // --- ACT 3 ---
+  { id: "S06", act: "act3", kind: "alarm", scene: "act3_alarm", liveStop: true, role: "sfx", audio: "audio/05_act3_alarm_ring.mp3",
+    dir: "【第三幕】手機刺耳警報突然響起！屏幕閃紅燈", text: "第三幕：除夕夜「連鎖崩潰」（URGENT 在線服務全面崩潰警報！）" },
+  { id: "L22", act: "act3", kind: "line", scene: "act3_alarm", role: "dad", audio: "audio/lines/L22.mp3",
+    dir: "變臉，趕緊按免提", text: "喂？老王？除夕夜出什麼事了？" },
+  { id: "V06", act: "act3", kind: "vo", scene: "act3_alarm", liveStop: true, role: "colleague", audio: "audio/06_act3_colleague_1.mp3",
+    dir: "同事老王電話免提（急得快哭）", text: "哥！出大事了！咱們在線服務崩了，用戶全都登錄不了！系統自動分流到備用服務器，結果把其他設施也壓過載了！我剛試著修復，又引發了新的崩潰！老闆快瘋了，你快看看代碼！" },
+  { id: "L23", act: "act3", kind: "line", scene: "act3_alarm", role: "dad", audio: "audio/lines/L23.mp3",
+    dir: "衝到電腦前飛快敲鍵盤，額頭冒汗", text: "別慌，先別再打補丁了！我查日誌……找到了！AI 寫的這個重試邏輯是個死循環，分流過去把備用機房也拖垮了！我現在立刻全線回滾到昨天的穩定版本……好了！登錄恢復了！老王你盯緊監控，明天我來處理善後！" },
+  { id: "V07", act: "act3", kind: "vo", scene: "act3_alarm", liveStop: true, role: "colleague", audio: "audio/07_act3_colleague_2.mp3",
+    dir: "同事老王鬆口氣", text: "呼……系統終於穩住了！謝天謝地，你也快吃飯吧……" },
+  { id: "L24", act: "act3", kind: "line", scene: "act3_alarm", role: "mom", audio: "audio/lines/L24.mp3",
+    dir: "遞紙巾，關切", text: "你平時挺仔細的，怎麼出這麼大漏子？" },
+  { id: "L25", act: "act3", kind: "line", scene: "act3_alarm", role: "dad", audio: "audio/lines/L25.mp3",
+    dir: "苦笑承認", text: "下午急著帶爸看病，沒細看 AI 寫的代碼，就讓 AI 自己跑了遍測試。AI 拍胸脯說「全部通過，零風險」——結果那些測試題，都是它自己出給自己打 100 分的！直接讓公司損失慘重！" },
+  { id: "L26", act: "act3", kind: "line", scene: "act3_alarm", role: "grandma", optional: "grandma", audio: "audio/lines/L26.mp3",
+    dir: "憋笑", text: "好傢伙，這機器還會自己作弊呢！" },
+  { id: "L27", act: "act3", kind: "line", scene: "act3_alarm", role: "dad", audio: "audio/lines/L27.mp3",
+    dir: "神情轉為真誠、疲憊", text: "其實最讓人窒息的，還不是這個 bug。大家都說 AI 提高效率，可現實呢？以前三天幹的活，現在老闆要三小時交出來！每個人天天被趕著生成、檢查、返工，累得像機器一樣。同事之間連句「過年好」都顧不上說，人與人的關懷和愛，就這麼一點點被磨沒了……" },
+  { id: "L28", act: "act3", kind: "line", scene: "act3_alarm", role: "mom", audio: "audio/lines/L28.mp3",
+    dir: "輕輕握住他手", text: "如果工作只剩下拚命趕進度，人遲早被壓垮。" },
+  { id: "L29", act: "act3", kind: "line", scene: "act3_alarm", role: "dad", audio: "audio/lines/L29.mp3",
+    dir: "點亮手機屏幕，語氣堅定", text: "所以我把這句經文設成了壁紙。AI 不是我們的主人，老闆也不是。我們工作，歸根結底是為了榮耀神。" },
+  { id: "S07", act: "act3", kind: "slide", scene: "scr_col", liveStop: true,
+    role: "sfx", dir: "大屏幕展示父親手機壁紙：歌羅西書 3:23–24", text: "「無論做甚麼，都要從心裡做，像是給主做的，不是給人做的……」——歌羅西書 3:23–24" },
+
+  // --- ACT 4 ---
+  { id: "S08", act: "act4", kind: "slide", scene: "act4", liveStop: true,
+    role: "sfx", dir: "【第四幕】爺爺一拍椅子站起來", text: "第四幕：作業、PNCC Care 與「以弗所書第七章」（除夕 6:00 PM）" },
+  { id: "L30", act: "act4", kind: "line", scene: "act4", role: "grandpa", audio: "audio/lines/L30.mp3",
+    dir: "氣呼呼", text: "看看！媽被坑，爸也被坑！我就說嘛，別用 AI！老辦法最靠譜，通通卸載！" },
+  { id: "L31", act: "act4", kind: "line", scene: "act4", role: "son", audio: "audio/lines/L31.mp3",
+    dir: "跳起來反對", text: "爺爺，別全盤否定嘛！AI 其實超好用的！前幾天我數學題卡殼，爸媽都在開會，AI 一步一步給我講，比我干瞪眼快多了，一下就懂了！" },
+  { id: "L32", act: "act4", kind: "line", scene: "act4", role: "grandpa", audio: "audio/lines/L32.mp3",
+    dir: "冷哼一聲", text: "哼！那你今晚的作業拿來，給你媽查查！" },
+  { id: "L33", act: "act4", kind: "line", scene: "act4", role: "son", audio: "audio/lines/L33.mp3",
+    dir: "得意遞上作業紙", text: "查就查！保證拿 A！" },
+  { id: "L34", act: "act4", kind: "line", scene: "act4", role: "mom", audio: "audio/lines/L34.mp3",
+    dir: "看了一眼，忍俊不禁", text: "兒子，你這篇美國歷史短文寫《獨立宣言》，上面寫著：「1776年7月4日，喬治·華盛頓在費城第一個大筆一揮簽署《獨立宣言》」？！" },
+  { id: "L35", act: "act4", kind: "line", scene: "act4", role: "son", audio: "audio/lines/L35.mp3",
+    dir: "嘴硬爭辯", text: "沒可能吧！AI 怎麼會錯？華盛頓不是美國國父嗎？他肯定簽了呀！而且 AI 寫得超自信的！" },
+  { id: "L36", act: "act4", kind: "line", scene: "act4", role: "mom", audio: "audio/lines/L36.mp3",
+    dir: "嚴肅起來", text: "華盛頓根本沒簽《獨立宣言》！那天他在紐約帶兵打仗呢，哪有空跑去費城簽字？是你自己先假設他簽了，AI 為了順著你，就瞎編了一段！你老實說，《獨立宣言》到底是誰起草的？旁邊這道數學公式，你會推導嗎？" },
+  { id: "L37", act: "act4", kind: "line", scene: "act4", role: "son", audio: "audio/lines/L37.mp3",
+    dir: "低頭摳手指", text: "呃……林肯？不對，傑佛遜？至於數學嘛……講真，AI 直接把答案給我了，我看挺順眼就抄了嘛……" },
+  { id: "L38", act: "act4", kind: "line", scene: "act4", role: "mom", audio: "audio/lines/L38.mp3",
+    dir: "語重心長", text: "你看看，AI 替你抄了答案，卻把你動腦筋的機會偷走了。在 AI 時代，教育最怕的不是不會用工具，而是孩子丟了獨立思考和基本功——自己心裡沒底，根本分不清 AI 是幫你還是坑你！" },
+  { id: "L39", act: "act4", kind: "line", scene: "act4", role: "grandpa", audio: "audio/lines/L39.mp3",
+    dir: "點頭", text: "說得好！" },
+  { id: "L40", act: "act4", kind: "line", scene: "act4", role: "dad", audio: "audio/lines/L40.mp3",
+    dir: "笑著打圓場", text: "爸，抄作業肯定不行。不過 AI 用對了地方，真的能幫大忙。還記得上個月我帶兒子用 vibe coding（氛圍編程）做的那個 PNCC Care 軟件嗎？" },
+  { id: "L41", act: "act4", kind: "line", scene: "act4", role: "son", audio: "audio/lines/L41.mp3",
+    dir: "眼神亮起，語氣真誠", text: "記得！之前咱們教會的笑江姊妹在家突發意外，好幾天沒人發現，耽誤了照護、影響了健康，大家都很心疼。爸爸就帶我設計了這個照顧獨居老人和弟兄姊妹的軟件——每天報平安，超時沒回應就立刻提醒家人和教會同工去探望。那次我沒瞎抄，是我自己想功能，用大白話讓 AI 寫初版，再跟爸爸一遍遍測試修改，最後真的跑起來了！" },
+  { id: "L42", act: "act4", kind: "line", scene: "act4", role: "grandpa", audio: "audio/lines/L42.mp3",
+    dir: "臉色柔和，笑著點頭", text: "原來是為了這件事呀……心裡裝著獨居的弟兄姊妹，這孩子有愛心！比啥都強！" },
+  { id: "L43", act: "act4", kind: "line", scene: "act4", role: "dad", audio: "audio/lines/L43.mp3",
+    dir: "欣慰", text: "對！只要出發點是愛心，再用心引導和檢驗，AI 就能成為服事人、祝福人的好工具！" },
+  { id: "L44", act: "act4", kind: "line", scene: "act4", role: "grandma", optional: "grandma", audio: "audio/lines/L44.mp3",
+    dir: "拍手", text: "這話公道！菜刀切了手，不能怪菜刀，看誰拿！" },
+  { id: "L45", act: "act4", kind: "line", scene: "act4", role: "dad", audio: "audio/lines/L45.mp3",
+    dir: "得意飄起來，點開平板投屏", text: "說到「會用」，正好讓你們看看我下週團契的講道稿！這週加班太忙，全靠 AI 幫我潤色，你們瞧這文采、這深度！" },
+  { id: "S09", act: "act4", kind: "slide", scene: "sermon", liveStop: true,
+    role: "sfx", dir: "大屏幕亮出父親講道稿（紅框標錯！）", text: "《忙碌中的自律》——以弗所書 7:3 ＆ 靠自我努力稱義" },
+  { id: "L46", act: "act4", kind: "line", scene: "sermon", role: "mom", audio: "audio/lines/L46.mp3",
+    dir: "臉色大變，指著屏幕", text: "停停停！老公，你快念一遍你引用的經文！" },
+  { id: "L47", act: "act4", kind: "line", scene: "sermon", role: "dad", audio: "audio/lines/L47.mp3",
+    dir: "還挺得意", text: "《以弗所書》7章3節啊！多勵志！" },
+  { id: "L48", act: "act4", kind: "line", scene: "sermon", role: "mom", audio: "audio/lines/L48.mp3",
+    dir: "啪地把紙本聖經塞到父親懷裡", text: "你自己翻！《以弗所書》一共就六章！你這第七章，是 AI 幫使徒保羅續寫的嗎？！" },
+  { id: "L49", act: "act4", kind: "line", scene: "sermon", role: "dad", audio: "audio/lines/L49.mp3",
+    dir: "手忙腳亂翻聖經，冷汗直流", text: "還、還真只有六章……" },
+  { id: "L50", act: "act4", kind: "line", scene: "sermon", role: "mom", audio: "audio/lines/L50.mp3",
+    dir: "指著下一句，哭笑不得", text: "還有更離譜的！你竟然寫「人靠自我努力稱義」！聖經講的是「因信稱義」！你要是明天上台這麼講，牧師當場就得把你麥克風切了！" },
+  { id: "L51", act: "act4", kind: "line", scene: "sermon", role: "dad", audio: "audio/lines/L51.mp3",
+    dir: "雙手合十作揖", text: "謝謝老婆救命！真是差點釀成大禍……" },
+  { id: "L52", act: "act4", kind: "line", scene: "sermon", role: "mom", audio: "audio/lines/L52.mp3",
+    dir: "面向大家，溫柔而堅定", text: "AI 沒有敬畏神的心，它只會編好聽的話來討好我們。信仰和真理，永遠不能外包給機器，必須回到聖經，凡事察驗！" },
+  { id: "S10", act: "act4", kind: "slide", scene: "scr_thess", liveStop: true,
+    role: "sfx", dir: "大屏幕展示經文總結", text: "帖撒羅尼迦前書 5:21 ＋ 以弗所書 2:8–9" },
+
+  // --- ACT 5 ---
+  { id: "S11", act: "act5", kind: "slide", scene: "act5_dinner", liveStop: true,
+    role: "sfx", dir: "【第五幕】女兒端著餃子上場，全家圍坐吃年夜飯", text: "第五幕：除夕團圓飯・真實的陪伴（除夕 7:00 PM）" },
+  { id: "L53", act: "act5", kind: "line", scene: "act5_dinner", role: "grandma", optional: "grandma", audio: "audio/lines/L53.mp3",
+    dir: "笑呵呵招呼", text: "餃子來囉！一家人齊齊整整，先謝飯禱告，開動！" },
+  { id: "L54", act: "act5", kind: "line", scene: "act5_dinner", role: "grandpa", audio: "audio/lines/L54.mp3",
+    dir: "舉杯笑", text: "感謝主，讓我們一家人在飯桌上還能吵吵鬧鬧、彼此提醒！" },
+  { id: "L55", act: "act5", kind: "line", scene: "act5_dinner", role: "dad", audio: "audio/lines/L55.mp3",
+    dir: "給女兒夾菜", text: "閨女，你們高中生用 AI 肯定更厲害，學校裡有啥新鮮事？" },
+  { id: "L56", act: "act5", kind: "line", scene: "act5_dinner", role: "daughter", audio: "audio/lines/L56.mp3",
+    dir: "笑著分享高中日常", text: "好用的當然有，比如辯論社查資料、考 AP 做複習卡片，確實省事。但鬧笑話也超多——我一個好朋友跟閨蜜吵架，不知道怎麼道歉，就讓 AI 寫一段「既有誠意又有邊界感」的消息。結果 AI 寫得跟公司人事部發郵件一樣，教她發：「感謝你的反饋，建議咱們約個時間，重新校準一下情緒邊界。」她閨蜜看完直接回了一句：「你這是在開除我嗎？」差點把五年友誼聊沒了！" },
+  { id: "L57", act: "act5", kind: "line", scene: "act5_dinner", role: "son", audio: "audio/lines/L57.mp3",
+    dir: "噗嗤笑出來", text: "這是寫給朋友的，還是寫給員工的呀！" },
+  { id: "L58", act: "act5", kind: "line", scene: "act5_dinner", role: "daughter", audio: "audio/lines/L58.mp3",
+    dir: "放下筷子，笑容慢慢收起", text: "不過……說真的，還有一件事，一直讓我挺難過的。" },
+  { id: "L59", act: "act5", kind: "line", scene: "act5_dinner", role: "daughter", audio: "audio/lines/L59.mp3",
+    dir: "餐桌安靜，語氣真誠沉靜", text: "我朋友認識的一個同齡人，平時升學壓力大、又很孤單，家裡大人也忙，沒人聽他說話。他就天天晚上找 AI 聊天。那個 AI 永遠順著他、迎合他，從不會像真正愛你的人那樣拉住你。後來他情緒崩潰時，竟然把 AI 那些糊塗的話當了真，差點做出輕生的傻事……幸好及時被家人和輔導老師發現攔住了。" },
+  { id: "L60", act: "act5", kind: "line", scene: "act5_dinner", role: "daughter", audio: "audio/lines/L60.mp3",
+    dir: "看著家人", text: "AI 能秒回一萬句溫柔的話，但它給不了真實的擁抱，也托不住一個人的生命。如果我們越來越依賴屏幕，卻不願意跟身邊真實的人敞開心扉，科技越發達，人心反而越孤單。" },
+  { id: "L61", act: "act5", kind: "line", scene: "act5_dinner", role: "grandpa", audio: "audio/lines/L61.mp3",
+    dir: "輕嘆，摸摸孫女的頭", text: "丫頭說到根子上了。機器再聰明都是冷的，一家人坐在一起吃口熱餃子，心才暖。" },
+  { id: "L62", act: "act5", kind: "line", scene: "act5_dinner", role: "mom", audio: "audio/lines/L62.mp3",
+    dir: "溫柔點頭", text: "是啊，多看看身邊人的眼睛，少盯一點冰冷的屏幕。" },
+
+  // --- ACT 5 WECHAT GROUP (individually toggleable A / B / C!) ---
+  { id: "S12_0", act: "act5", kind: "slide", scene: "act5_wechat", wechatCount: 0, liveStop: true,
+    role: "sfx", dir: "家人收拾退場，母親獨坐拿起手機看教會微信群", text: "飯後・教會微信群「喜樂團契大家庭」（按遙控器開始彈出群消息）" },
+  { id: "V08a", act: "act5", kind: "wechat_msg", scene: "act5_wechat", wechatCount: 1, liveStop: true,
+    role: "brother_a", audio: "audio/08a_act5_brother_a.mp3", sfxBefore: "audio/sfx_ding.mp3",
+    dir: "微信群彈出第 1 條消息", text: "大家新年好！我最近天天讓 AI 寫早晚禱告詞，又押韻又感人，超省心！" },
+  { id: "V08b", act: "act5", kind: "wechat_msg", scene: "act5_wechat", wechatCount: 2, liveStop: true, autoChainIfAi: true,
+    role: "sister_b", audio: "audio/08b_act5_sister_b.mp3", sfxBefore: "audio/sfx_ding.mp3",
+    dir: "微信群彈出第 2 條消息", text: "我也剛用 AI 寫了篇感恩見證，比我自己寫的還深刻！" },
+  { id: "V08c", act: "act5", kind: "wechat_msg", scene: "act5_wechat", wechatCount: 3, liveStop: true, autoChainIfAi: true,
+    role: "brother_c", audio: "audio/08c_act5_brother_c.mp3", sfxBefore: "audio/sfx_ding.mp3",
+    dir: "微信群彈出第 3 條消息", text: "我連傳福音回覆慕道友，都直接讓 AI 生成，一秒回覆！" },
+
+  // --- ACT 5 MOM TYPING -> DELETING -> SENDING ANIMATION ---
+  { id: "S13", act: "act5", kind: "mom_anim", scene: "act5_mom_reply", liveStop: true,
+    role: "sfx", dir: "母親眉頭緊鎖快速打字 → 停頓望向家人 → 慢慢清空刪除 → 微笑輸入並發送",
+    text: "（母親在輸入框打下反對長文後停頓刪除，改發溫柔堅定的回覆…）" },
+  { id: "L63", act: "act5", kind: "line", scene: "act5_mom_gold", role: "mom", audio: "audio/lines/L63.mp3",
+    dir: "微笑著輕聲念出已發送的回覆（屏幕定格金框大字）",
+    text: "AI 時代，我們得到了很多便利，但感恩、禱告與祈求，還是要倚靠神，親力親為。願我們把萬事交託給主，祝大家新春蒙恩！" },
+
+  // --- FINALE ---
+  { id: "S14", act: "finale", kind: "bgm", scene: "finale", liveStop: true, role: "sfx", audio: "audio/09_finale_cny_bgm.mp3",
+    dir: "【劇終謝幕】歡快新春音樂響起！全體演員走上台前站成一排", text: "2027 新春蒙恩・劇終謝幕（每人一句總結＋全員拜年）" },
+  { id: "L64", act: "finale", kind: "line", scene: "finale", role: "grandpa", audio: "audio/lines/L64.mp3", dir: "響亮有力", text: "老智慧莫丟掉，新工具要辨清！" },
+  { id: "L65", act: "finale", kind: "line", scene: "finale", role: "grandma", optional: "grandma", audio: "audio/lines/L65.mp3", dir: "笑呵呵", text: "少聽網上嚇唬人，感恩吃飯一家親！" },
+  { id: "L66", act: "finale", kind: "line", scene: "finale", role: "dad", audio: "audio/lines/L66.mp3", dir: "堅定", text: "工作服事不走捷徑，凡事只為榮耀神！" },
+  { id: "L67", act: "finale", kind: "line", scene: "finale", role: "mom", audio: "audio/lines/L67.mp3", dir: "溫柔堅定", text: "真理回歸聖經，禱告親力親為！" },
+  { id: "L68", act: "finale", kind: "line", scene: "finale", role: "son", audio: "audio/lines/L68.mp3", dir: "元氣滿滿", text: "作業自己動腦筋，科技拿來去愛人！" },
+  { id: "L69", act: "finale", kind: "line", scene: "finale", role: "daughter", audio: "audio/lines/L69.mp3", dir: "真摯溫暖", text: "機器說再好，不如用真心！" },
+  { id: "L70", act: "finale", kind: "line", scene: "finale", role: "all", audio: "audio/lines/L70.mp3",
+    dir: "全體齊聲，拱手拜年鞠躬謝幕！", text: "AI 再聰明，有「愛」才成家！祝大家新春快樂，倚靠神、平安喜樂！在 AI 時代做更好的自己——榮神益人！" },
+];
+
+/* =====================================================================
+ * 3. SETUP UI RENDERING & PHOTO UPLOADER
+ * ===================================================================== */
+let activePhotoRole = null;
+
+function renderSetupUI() {
+  document.getElementById("modeRehearsalBtn").classList.toggle("active", state.mode === "rehearsal");
+  document.getElementById("modeLiveBtn").classList.toggle("active", state.mode === "live");
+  document.getElementById("autoNextWrap").style.display = state.mode === "rehearsal" ? "flex" : "none";
+  document.getElementById("maskModeWrap").style.display = state.mode === "rehearsal" ? "flex" : "none";
+  document.getElementById("stageSectionTitle").textContent =
+    state.mode === "rehearsal"
+      ? "1. 選擇您要排練的角色（點擊卡片切換「我要排練／AI 代唸」）"
+      : "1. 舞台演員設定（正式演出默認全真人；若有人缺席可開 AI 頂班）";
+
+  document.getElementById("selMaskMode").value = state.maskMode || "show";
+  document.getElementById("chkAutoNext").checked = state.autoNext;
+  document.getElementById("selRate").value = String(state.rate);
+
+  // Stage Roles
+  const sg = document.getElementById("stageRoleGrid");
+  sg.innerHTML = "";
+  STAGE_ROLES.forEach(r => {
+    const isAi = !!state.aiEnabled[r.id];
+    const div = document.createElement("div");
+    div.className = "role-toggle " + (isAi ? "is-ai" : "is-human");
+    div.onclick = (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+      state.aiEnabled[r.id] = !state.aiEnabled[r.id];
+      saveSettings();
+      renderSetupUI();
+    };
+    const avatarSrc = state.actorAvatars[r.id] || r.defaultAvatar;
+    const statusText = isAi
+      ? "🤖 AI 語音代唸"
+      : (state.mode === "rehearsal" ? "🎤 我要排練（靜音）" : "🎭 真人演出（靜音）");
+    div.innerHTML = `
+      <img class="role-avatar-mini" src="${avatarSrc}" alt="${r.name}">
+      <div class="role-name">${r.name}</div>
+      <div class="role-status-pill">${statusText}</div>
+      <div class="actor-edit-row">
+        <input class="actor-name-input" placeholder="填寫演員姓名" value="${(state.actorNames[r.id] || "").replace(/"/g, '&quot;')}"
+               oninput="updateActorName('${r.id}', this.value)">
+        <button class="photo-btn" onclick="triggerPhotoUpload('${r.id}')">換照</button>
+      </div>
+    `;
+    sg.appendChild(div);
+  });
+
+  // Voiceover Roles
+  const vg = document.getElementById("voRoleGrid");
+  vg.innerHTML = "";
+  VO_ROLES.forEach(r => {
+    const isAi = !!state.aiEnabled[r.id];
+    const div = document.createElement("div");
+    div.className = "role-toggle " + (isAi ? "is-ai" : "is-human");
+    div.onclick = () => {
+      state.aiEnabled[r.id] = !state.aiEnabled[r.id];
+      saveSettings();
+      renderSetupUI();
+    };
+    div.innerHTML = `
+      <div class="role-avatar-mini">${r.icon}</div>
+      <div class="role-name">${r.name}</div>
+      <div class="role-status-pill">${isAi ? "🔊 播放 AI 語音" : "🎤 真人配音（靜音）"}</div>
+    `;
+    vg.appendChild(div);
+  });
+}
+
+function selectMode(mode) {
+  state.mode = mode;
+  if (mode === "live") {
+    // Default live performance: 6 stage actors human, voiceovers AI
+    STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = false);
+    VO_ROLES.forEach(r => state.aiEnabled[r.id] = true);
+  } else {
+    // Rehearsal mode: if all stage roles were muted, default to rehearsing Father
+    const anyAiStage = STAGE_ROLES.some(r => state.aiEnabled[r.id]);
+    if (!anyAiStage) {
+      STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = (r.id !== "dad"));
+    }
+    VO_ROLES.forEach(r => state.aiEnabled[r.id] = true);
+  }
+  saveSettings();
+  renderSetupUI();
+}
+
+function setAllStageAI() {
+  STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = true);
+  saveSettings(); renderSetupUI();
+}
+function setAllStageHuman() {
+  STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = false);
+  saveSettings(); renderSetupUI();
+}
+function setAllVO(enableAi) {
+  VO_ROLES.forEach(r => state.aiEnabled[r.id] = enableAi);
+  saveSettings(); renderSetupUI();
+}
+function updateActorName(id, val) {
+  state.actorNames[id] = val;
+  saveSettings();
+}
+function triggerPhotoUpload(roleId) {
+  activePhotoRole = roleId;
+  const up = document.getElementById("photoUploader");
+  up.value = "";
+  up.click();
+}
+document.getElementById("photoUploader").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file || !activePhotoRole) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    // Compress to clean 260x260 JPEG so localStorage stays tiny & crisp
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 260; c.height = 260;
+      const ctx = c.getContext("2d");
+      const s = Math.min(img.width, img.height);
+      const sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+      ctx.drawImage(img, sx, sy, s, s, 0, 0, 260, 260);
+      state.actorAvatars[activePhotoRole] = c.toDataURL("image/jpeg", 0.85);
+      saveSettings();
+      renderSetupUI();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+/* =====================================================================
+ * 4. RUNTIME PLAYBACK ENGINE (AUDIO, ANIMATIONS, REMOTE CONTROL)
+ * ===================================================================== */
+let activeSteps = [];
+let curIdx = 0;
+let mainAudio = new Audio();
+let sfxAudio = new Audio();
+let bgmAudio = new Audio();
+let alarmTimer = null;
+let momAnimTimers = [];
+let autoAdvanceTimer = null;
+
+function stopAllMedia() {
+  mainAudio.pause(); mainAudio.currentTime = 0; mainAudio.onended = null;
+  sfxAudio.pause(); sfxAudio.currentTime = 0; sfxAudio.onended = null;
+  clearTimeout(autoAdvanceTimer);
+  clearInterval(alarmTimer);
+  momAnimTimers.forEach(t => clearTimeout(t));
+  momAnimTimers = [];
+}
+function stopBgm() {
+  bgmAudio.pause(); bgmAudio.currentTime = 0;
+}
+
+function buildActiveSteps() {
+  const filtered = FULL_TIMELINE.filter(item => {
+    if (state.mode === "live") {
+      // In Live Mode: keep all scene transitions, alarm, mom_anim, bgm, voiceovers,
+      // AND any stage character line whose AI voice was explicitly enabled (e.g. absent actor)!
+      if (item.kind === "line") {
+        if (item.role === "all") return false;
+        return !!state.aiEnabled[item.role];
+      }
+      return true;
+    }
+    return true;
+  });
+  return filtered;
+}
+
+function startShow(wantFullscreen) {
+  saveSettings();
+  activeSteps = buildActiveSteps();
+  const startAct = document.getElementById("selStartAct").value;
+  curIdx = 0;
+  if (startAct !== "0") {
+    const found = activeSteps.findIndex(s => s.act === startAct);
+    if (found >= 0) curIdx = found;
+  }
+
+  document.body.classList.toggle("rehearsal-mode", state.mode === "rehearsal");
+  document.body.classList.toggle("live-mode", state.mode === "live");
+  document.getElementById("setupView").style.display = "none";
+  document.getElementById("stageView").style.display = "block";
+  stopBgm();
+
+  if (wantFullscreen && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+  renderStep(curIdx);
+}
+
+function exitToSetup() {
+  stopAllMedia();
+  stopBgm();
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  document.getElementById("stageView").style.display = "none";
+  document.getElementById("setupView").style.display = "block";
+  document.body.classList.remove("rehearsal-mode", "live-mode");
+  renderSetupUI();
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen && document.exitFullscreen().catch(() => {});
+  }
+}
+
+function shouldPlayAiForStep(step) {
+  if (!step.audio) return false;
+  if (step.kind === "alarm" || step.kind === "bgm") return true;
+  if (step.role === "all") {
+    // In rehearsal, play chorus if at least one role is AI (or always play chorus for warmth!)
+    return STAGE_ROLES.some(r => state.aiEnabled[r.id]);
+  }
+  return !!state.aiEnabled[step.role];
+}
+
+function renderStep(idx) {
+  stopAllMedia();
+  peekRevealed = false;
+  curIdx = Math.max(0, Math.min(idx, activeSteps.length - 1));
+  const step = activeSteps[curIdx];
+  if (step.scene !== "finale") stopBgm();
+
+  renderSceneVisual(step);
+  renderTeleprompter(step);
+  showLiveCueToast(step);
+
+  // Special interactive animations
+  if (step.kind === "mom_anim") {
+    runMomTypingAnimation();
+    return;
+  }
+
+  // Handle BGM on Finale
+  if (step.kind === "bgm") {
+    bgmAudio.src = step.audio;
+    bgmAudio.volume = 0.55;
+    bgmAudio.play().catch(() => {});
+    if (state.mode === "rehearsal" && state.autoNext) {
+      autoAdvanceTimer = setTimeout(() => nextStep(), 1600);
+    }
+    return;
+  }
+
+  const playVoice = shouldPlayAiForStep(step);
+
+  const playMain = () => {
+    if (playVoice && step.audio) {
+      mainAudio.src = step.audio;
+      mainAudio.playbackRate = (step.kind === "alarm") ? 1.0 : state.rate;
+      mainAudio.onended = () => {
+        onStepAudioEnded(step);
+      };
+      mainAudio.play().catch(() => {});
+    } else {
+      // Muted (human actor / live voiceover turn) -> wait for remote click!
+    }
+  };
+
+  if (step.sfxBefore) {
+    sfxAudio.src = step.sfxBefore;
+    sfxAudio.onended = () => playMain();
+    sfxAudio.play().catch(() => playMain());
+  } else {
+    playMain();
+  }
+}
+
+function onStepAudioEnded(step) {
+  const next = activeSteps[curIdx + 1];
+  if (!next) return;
+
+  // Auto-chain Anchor B immediately after Anchor A if Anchor B is also AI
+  if (next.chainWithPrev && shouldPlayAiForStep(next)) {
+    autoAdvanceTimer = setTimeout(() => nextStep(), 150);
+    return;
+  }
+
+  // In Live Mode, auto-chain WeChat B / C ONLY if next message is also AI!
+  // If next WeChat brother/sister is set to LIVE HUMAN, stop after current AI finishes so live volunteer can click & speak!
+  if (state.mode === "live" && next.autoChainIfAi && shouldPlayAiForStep(next)) {
+    autoAdvanceTimer = setTimeout(() => nextStep(), 500);
+    return;
+  }
+
+  // In Rehearsal Mode with autoNext enabled: automatically advance after AI finishes
+  if (state.mode === "rehearsal" && state.autoNext) {
+    // Pause naturally if next step is a slide header or another AI line
+    const delay = (next.kind === "slide") ? 700 : 420;
+    autoAdvanceTimer = setTimeout(() => nextStep(), delay);
+  }
+}
+
+function nextStep() {
+  if (curIdx < activeSteps.length - 1) {
+    renderStep(curIdx + 1);
+  }
+}
+function prevStep() {
+  if (curIdx > 0) {
+    renderStep(curIdx - 1);
+  }
+}
+function replayCurrent() {
+  renderStep(curIdx);
+}
+
+/* =====================================================================
+ * 5. VISUAL SCENE RENDERER (ALL 14 STAGE BACKDROPS & INTERACTIVE UI)
+ * ===================================================================== */
+const WECHAT_DATA = [
+  { id: "brother_a", av: "A", col: "#4285f4", name: "A 弟兄", text: "大家新年好！我最近天天讓 AI 寫早晚禱告詞，又押韻又感人，超省心！" },
+  { id: "sister_b",  av: "B", col: "#ea6c80", name: "B 姊妹", text: "我也剛用 AI 寫了篇感恩見證，比我自己寫的還深刻！" },
+  { id: "brother_c", av: "C", col: "#2ea896", name: "C 弟兄", text: "我連傳福音回覆慕道友，都直接讓 AI 生成，一秒回覆！" },
+];
+
+function setHeader(show, pill, title, time, pillCol = "#b02424") {
+  const hdr = document.getElementById("stageHeader");
+  hdr.style.display = show ? "flex" : "none";
+  if (show) {
+    const p = document.getElementById("actPill");
+    p.textContent = pill;
+    p.style.background = pillCol;
+    document.getElementById("actTitle").textContent = title;
+    document.getElementById("timePill").textContent = time;
+  }
+}
+
+function renderSceneVisual(step) {
+  const canvas = document.getElementById("stageCanvas");
+  const scrim = document.getElementById("bgScrim");
+  const content = document.getElementById("sceneContent");
+  scrim.className = "bg-scrim";
+  canvas.style.backgroundImage = "";
+  content.innerHTML = "";
+
+  switch (step.scene) {
+    case "cover":
+      canvas.style.backgroundImage = "url('assets/bg_cover.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(false);
+      content.innerHTML = `
+        <div class="cover-badge">2027 春節團契聯歡短劇</div>
+        <div class="cover-title">我「AI」我家</div>
+        <div class="cover-sub">在 AI 時代，用真理分辨、用愛陪伴、榮神益人</div>
+      `;
+      break;
+
+    case "cast": {
+      canvas.style.backgroundImage = "url('assets/bg_cover.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(true, "演 員 陣 容", "《我「AI」我家》登場人物介紹", "新春獻演", "#a82020");
+      const list = STAGE_ROLES;
+      const cards = list.map(r => {
+        const av = state.actorAvatars[r.id] || r.defaultAvatar;
+        const nm = (state.actorNames[r.id] || "").trim();
+        const actorLabel = nm ? `飾：${nm}` : "團契弟兄姊妹傾情演出";
+        return `
+          <div class="cast-card">
+            <img src="${av}" alt="${r.name}">
+            <div>
+              <div class="cast-card-role">${r.short}</div>
+              <div class="cast-card-tag">${r.tag}</div>
+              <div class="cast-card-actor">${actorLabel}</div>
+            </div>
+          </div>`;
+      }).join("");
+      content.innerHTML = `<div class="cast-board">${cards}</div>`;
+      break;
+    }
+
+    case "act1":
+      canvas.style.backgroundImage = "url('assets/bg_act1_desk.jpg')";
+      setHeader(true, "第 一 幕", "手機裡的「魔鏡」", "除夕 5:00 PM", "#b02424");
+      content.innerHTML = `<div class="bottom-summary-bar">場景：放學回家・客廳與書桌</div>`;
+      break;
+
+    case "act2":
+      canvas.style.backgroundImage = "url('assets/bg_act2_kitchen.jpg')";
+      setHeader(true, "第 二 幕", "養生茶與「煮手機」", "除夕 5:30 PM", "#a8481c");
+      content.innerHTML = `<div class="bottom-summary-bar">場景：剛從診所回來・客廳與廚房餐桌</div>`;
+      break;
+
+    case "scr_tim":
+      canvas.style.backgroundImage = "url('assets/bg_scripture.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(false);
+      content.innerHTML = `
+        <div class="cover-badge" style="background:#915c20;">聖經真理・感恩領受</div>
+        <div class="scripture-card">
+          <div class="scripture-text">「凡神所造的物都是好的，若感謝著領受，就沒有一樣可棄的，都因神的道和人的祈求成為聖潔了。」</div>
+          <div class="scripture-ref">—— 提摩太前書 4:4–5（和合本）</div>
+        </div>
+        <div class="scripture-takeaway">AI 能幫查資料，但負責任的核實不能省；帶著感恩的心領受神所賜的，免於焦慮。</div>
+      `;
+      break;
+
+    case "act3_alarm": {
+      setHeader(true, "第 三 幕", "除夕夜「連鎖崩潰」", "除夕 5:45 PM", "#dc2626");
+      let users = 138420;
+      content.innerHTML = `
+        <div class="alarm-stage">
+          <div class="alarm-phone">
+            <div class="alarm-banner">URGENT  在線服務全面崩潰！</div>
+            <div class="alarm-card">
+              <div style="color:#f5d2d2;">核心故障：用戶全面無法登錄 (Auth Service Down)</div>
+              <div style="color:#ffaf73;">連鎖過載：分流至備用服務器 → 其他設施連環過載！</div>
+              <div style="color:#ff7878;">修復異常：緊急補丁觸發新的崩潰 (Cascading Crash)</div>
+              <div style="margin-top:12px; display:flex; align-items:baseline;">
+                <span style="color:#d2d2dc;">無法登錄用戶：</span>
+                <span class="alarm-counter" id="liveUserCount">${users.toLocaleString()}+</span>
+              </div>
+              <div style="margin-top:8px; font-size:0.8em; color:#8ce196;">AI 自動測試報告狀態：PASSED (0 errors)</div>
+            </div>
+            <div class="alarm-call">📞 來電中：同事 老王（緊急連線）</div>
+          </div>
+        </div>
+      `;
+      alarmTimer = setInterval(() => {
+        users += Math.floor(2400 + Math.random() * 3200);
+        const el = document.getElementById("liveUserCount");
+        if (el) el.textContent = users.toLocaleString() + "+";
+      }, 280);
+      break;
+    }
+
+    case "scr_col":
+      canvas.style.backgroundImage = "url('assets/bg_scripture.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(true, "第 三 幕", "父親的手機鎖屏壁紙", "工作為榮耀神", "#2a5c8a");
+      content.innerHTML = `
+        <div class="wallpaper-layout">
+          <div class="wallpaper-side" style="text-align:right; color:#f5ebd7;">AI 不是主人，<br>效率與 KPI<br>也不是主人。</div>
+          <div class="phone-mockup">
+            <div class="phone-clock">17:52</div>
+            <div class="phone-date">農曆除夕・主恩夠用</div>
+            <div class="phone-verse-box">
+              「無論做甚麼，都要從心裡做，像是給主做的，不是給人做的，因你們知道從主那裡必得著基業為賞賜；你們所事奉的乃是主基督。」
+              <div style="text-align:right; margin-top:12px; color:#eec672; font-size:0.88em;">—— 歌羅西書 3:23–24</div>
+            </div>
+          </div>
+          <div class="wallpaper-side" style="text-align:left; color:#ffd780;">我們工作，<br>歸根結底<br>是為榮耀神！</div>
+        </div>
+      `;
+      break;
+
+    case "act4":
+      canvas.style.backgroundImage = "url('assets/bg_act4_livingroom.jpg')";
+      setHeader(true, "第 四 幕", "作業、PNCC Care 與講道稿", "除夕 6:00 PM", "#9c342a");
+      content.innerHTML = `<div class="bottom-summary-bar">獨立思考與基本功不可少 ｜ 帶著愛心與檢驗，AI 能服事人、祝福人（PNCC Care）</div>`;
+      break;
+
+    case "sermon":
+      canvas.style.backgroundImage = "url('assets/bg_act4_livingroom.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(true, "第 四 幕", "父親的「AI 潤色講道稿」", "講道預演", "#b42626");
+      content.innerHTML = `
+        <div class="sermon-doc">
+          <h3>主日團契信息：《忙碌中的自律》</h3>
+          <div class="meta">講員：爸爸（AI 深度潤色增強版）</div>
+          <div class="sermon-err">
+            <div class="err-tag">❌ AI 幻覺：《以弗所書》一共只有 6 章！</div><br>
+            ……正如聖經《以弗所書》7章3節所說：「凡晝夜拼搏的，必靠自我努力得以稱義。」……
+          </div>
+          <div class="sermon-err" style="margin-bottom:0;">
+            <div class="err-tag">❌ 違背聖經真理：應是「因信稱義」</div><br>
+            ……因此，人只要憑著堅強的意志和自身努力，就能在神面前贏得救恩與稱義……
+          </div>
+        </div>
+      `;
+      break;
+
+    case "scr_thess":
+      canvas.style.backgroundImage = "url('assets/bg_scripture.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(false);
+      content.innerHTML = `
+        <div class="cover-badge" style="background:#915c20;">回歸聖經・凡事察驗</div>
+        <div class="scripture-card" style="padding:26px 40px; margin-bottom:16px;">
+          <div class="scripture-text" style="font-size:clamp(24px,2.8vw,38px);">「但要凡事察驗，善美的要持守。」</div>
+          <div class="scripture-ref">—— 帖撒羅尼迦前書 5:21</div>
+        </div>
+        <div class="scripture-card" style="padding:26px 40px;">
+          <div class="scripture-text" style="font-size:clamp(20px,2.2vw,31px);">「你們得救是本乎恩，也因著信；這並不是出於自己，乃是神所賜的；也不是出於行為，免得有人自誇。」</div>
+          <div class="scripture-ref">—— 以弗所書 2:8–9</div>
+        </div>
+        <div class="scripture-takeaway">AI 沒有敬畏神的心；信仰與真理，永遠不能外包給機器！</div>
+      `;
+      break;
+
+    case "act5_dinner":
+      canvas.style.backgroundImage = "url('assets/bg_act5_dinner.jpg')";
+      setHeader(true, "第 五 幕", "除夕團圓飯・真實的陪伴", "除夕 7:00 PM", "#b02424");
+      content.innerHTML = `<div class="bottom-summary-bar">機器再聰明都是冷的；多看看身邊人的眼睛，少盯一點冰冷的屏幕。</div>`;
+      break;
+
+    case "act5_wechat":
+    case "act5_mom_reply": {
+      canvas.style.backgroundImage = "";
+      canvas.style.backgroundColor = "#161a24";
+      setHeader(true, "第 五 幕", "飯後・教會微信群", "除夕 8:15 PM", "#2a7d56");
+      const count = step.scene === "act5_mom_reply" ? 3 : (step.wechatCount || 0);
+      const msgsHtml = WECHAT_DATA.slice(0, count).map(m => `
+        <div class="wc-row">
+          <div class="wc-av" style="background:${m.col};">${m.av}</div>
+          <div>
+            <div class="wc-name">${m.name}</div>
+            <div class="wc-bubble">${m.text}</div>
+          </div>
+        </div>
+      `).join("");
+      content.innerHTML = `
+        <div class="wechat-shell" id="wechatShell">
+          <div class="wc-head">喜樂團契大家庭 (48)</div>
+          <div class="wc-body" id="wcBody">${msgsHtml}</div>
+          <div class="wc-input-bar">
+            <div class="wc-input-box" id="wcInput" style="color:#a5a5a5;">輸入訊息...</div>
+            <button class="wc-send-btn" id="wcSendBtn">發送</button>
+          </div>
+        </div>
+      `;
+      break;
+    }
+
+    case "act5_mom_gold":
+      canvas.style.backgroundImage = "url('assets/bg_scripture.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(false);
+      content.innerHTML = `
+        <div class="mom-gold-card">
+          <div class="cover-badge" style="background:#07a556; border:none; display:inline-block;">母親在教會群回覆</div>
+          <div class="scripture-text" style="margin-top:8px;">「AI 時代，我們得到了很多便利，但感恩、禱告與祈求，還是要倚靠神，親力親為。願我們把萬事交託給主，祝大家新春蒙恩！」</div>
+          <div style="margin-top:24px; color:#ebc270; font-size:clamp(16px,1.6vw,22px);">—— 感恩、禱告與祈求，親力親為，萬事交託給主 ——</div>
+        </div>
+      `;
+      break;
+
+    case "finale":
+      canvas.style.backgroundImage = "url('assets/bg_cover.jpg')";
+      scrim.classList.add("dark-full");
+      setHeader(false);
+      content.innerHTML = `
+        <div class="cover-badge">2027 新春蒙恩・劇終謝幕</div>
+        <div class="cover-title" style="font-size:clamp(38px,5.6vw,78px);">AI 再聰明，有「愛」才成家！</div>
+        <div class="finale-box">
+          祝各位弟兄姊妹新春快樂！<br>
+          倚靠神，平安喜樂<br>
+          在 AI 時代做更好的自己 —— 榮神益人！
+        </div>
+      `;
+      break;
+  }
+}
+
+/* =====================================================================
+ * 6. LIVE INTERACTIVE MOM TYPING -> PAUSE -> DELETE -> SEND ANIMATION
+ * ===================================================================== */
+function runMomTypingAnimation() {
+  const draft = "弟兄姊妹，這樣不對！禱告是跟神真實的交通，怎麼能讓機器代勞？連感恩和傳福音都交給 AI，神要的是真實的心，不是華麗詞藻……";
+  const finalMsg = "AI 時代，我們得到了很多便利，但感恩、禱告與祈求，還是要倚靠神，親力親為。願我們把萬事交託給主，祝大家新春蒙恩！";
+
+  const inp = document.getElementById("wcInput");
+  const btn = document.getElementById("wcSendBtn");
+  const body = document.getElementById("wcBody");
+  if (!inp || !btn || !body) return;
+
+  const keyClick = new Audio("audio/sfx_key.mp3"); keyClick.volume = 0.35;
+  const delClick = new Audio("audio/sfx_del.mp3"); delClick.volume = 0.35;
+  const ding = new Audio("audio/sfx_ding.mp3"); ding.volume = 0.65;
+
+  const playTick = (aud) => { try { aud.currentTime = 0; aud.play().catch(()=>{}); } catch(e){} };
+
+  inp.style.color = "#1e1e1e";
+  let t = 350;
+
+  // Phase 1: Rapidly type opposition draft (~5.2s)
+  for (let k = 1; k <= draft.length; k += 2) {
+    const sub = draft.slice(0, Math.min(k, draft.length));
+    const idx = k;
+    momAnimTimers.push(setTimeout(() => {
+      inp.textContent = sub + "｜";
+      btn.classList.add("ready");
+      if (idx % 4 === 1) playTick(keyClick);
+    }, t));
+    t += 155;
+  }
+  momAnimTimers.push(setTimeout(() => { inp.textContent = draft + "｜"; }, t));
+
+  // Phase 2: Thoughtful pause (2.2s)
+  t += 2200;
+
+  // Phase 3: Rapidly delete draft chunk by chunk (~2.4s)
+  for (let k = draft.length; k >= 0; k -= 4) {
+    const sub = draft.slice(0, Math.max(0, k));
+    const idx = k;
+    momAnimTimers.push(setTimeout(() => {
+      inp.textContent = sub ? (sub + "｜") : "｜";
+      if (!sub) btn.classList.remove("ready");
+      if (idx % 8 === 0) playTick(delClick);
+    }, t));
+    t += 140;
+  }
+
+  // Phase 4: Breath + calmly type final message (~3.8s)
+  t += 600;
+  for (let k = 2; k <= finalMsg.length; k += 2) {
+    const sub = finalMsg.slice(0, Math.min(k, finalMsg.length));
+    const idx = k;
+    momAnimTimers.push(setTimeout(() => {
+      inp.textContent = sub + "｜";
+      btn.classList.add("ready");
+      if (idx % 4 === 2) playTick(keyClick);
+    }, t));
+    t += 140;
+  }
+
+  // Phase 5: Send! Show green bubble
+  t += 350;
+  momAnimTimers.push(setTimeout(() => {
+    inp.textContent = "輸入訊息...";
+    inp.style.color = "#a5a5a5";
+    btn.classList.remove("ready");
+    playTick(ding);
+    const row = document.createElement("div");
+    row.className = "wc-row mine";
+    row.innerHTML = `
+      <div class="wc-av" style="background:#cd564b;">媽</div>
+      <div class="wc-bubble">${finalMsg}</div>
+    `;
+    body.appendChild(row);
+    body.scrollTop = body.scrollHeight;
+  }, t));
+
+  // Phase 6: Transition smoothly to golden highlight card (L63)
+  t += 1700;
+  momAnimTimers.push(setTimeout(() => {
+    if (state.mode === "rehearsal") {
+      // Advance directly to Mom's golden card line (L63) so Mom reads it aloud or hears AI
+      nextStep();
+    } else {
+      // In Live Mode, also reveal the full-screen golden highlight card!
+      renderSceneVisual({ scene: "act5_mom_gold" });
+    }
+  }, t));
+}
+
+/* =====================================================================
+ * 7. TELEPROMPTER & LIVE CUE TOAST
+ * ===================================================================== */
+function shouldMaskStep(step) {
+  if (state.mode !== "rehearsal") return false;
+  const isSpoken = (step.kind === "line" || step.kind === "vo" || step.kind === "wechat_msg");
+  if (!isSpoken) return false;
+  if (state.maskMode === "hide_all") return true;
+  if (state.maskMode === "hide_mine") {
+    return !shouldPlayAiForStep(step);
+  }
+  return false;
+}
+
+function cycleMaskMode() {
+  const order = ["show", "hide_mine", "hide_all"];
+  const idx = order.indexOf(state.maskMode);
+  state.maskMode = order[(idx + 1) % order.length];
+  peekRevealed = false;
+  saveSettings();
+  const step = activeSteps[curIdx];
+  if (step) renderTeleprompter(step);
+}
+
+function togglePeek() {
+  peekRevealed = !peekRevealed;
+  const step = activeSteps[curIdx];
+  if (step) renderTeleprompter(step);
+}
+
+function togglePeekIfMasked() {
+  const step = activeSteps[curIdx];
+  if (step && shouldMaskStep(step)) togglePeek();
+}
+
+function playDemoVoice() {
+  const step = activeSteps[curIdx];
+  if (!step || !step.audio) return;
+  mainAudio.pause();
+  mainAudio.currentTime = 0;
+  mainAudio.onended = null;
+  mainAudio.src = step.audio;
+  mainAudio.playbackRate = state.rate;
+  mainAudio.play().catch(() => {});
+}
+
+function renderTeleprompter(step) {
+  const tp = document.getElementById("teleprompter");
+  const r = ROLE_MAP[step.role] || ROLE_MAP["sfx"];
+  const isAi = shouldPlayAiForStep(step);
+  const isHumanTurn = (step.kind === "line" || step.kind === "vo" || step.kind === "wechat_msg") && !isAi;
+  const masked = shouldMaskStep(step);
+  const hideNow = masked && !peekRevealed;
+
+  tp.classList.toggle("your-turn", isHumanTurn);
+  const badge = document.getElementById("tpRoleBadge");
+  badge.textContent = r.name;
+  badge.style.background = r.color || "#92400e";
+
+  document.getElementById("tpTurnFlag").style.display = isHumanTurn ? "inline-block" : "none";
+  document.getElementById("tpAiFlag").style.display = (!isHumanTurn && isAi) ? "inline-block" : "none";
+  document.getElementById("tpStageDir").textContent = step.dir ? `（${step.dir}）` : "";
+
+  const lineEl = document.getElementById("tpLine");
+  lineEl.classList.toggle("is-masked", hideNow);
+  if (hideNow) {
+    const msg = isHumanTurn
+      ? "🙈 台詞已隱藏（請憑記憶對著場景講出您的台詞！）"
+      : "🎧 實戰脫稿模式：請專心聆聽對手台詞…";
+    lineEl.innerHTML = `<span>${msg}</span><span class="tp-peek-hint">點此或按 H 偷看提詞</span>`;
+  } else {
+    lineEl.textContent = step.text || "";
+  }
+
+  // Update mask/peek/demo buttons
+  const maskLabels = { show: "👀 台詞：全顯示", hide_mine: "🙈 盲背：隱我詞", hide_all: "🎭 脫稿：全隱藏" };
+  document.getElementById("btnCycleMask").textContent = maskLabels[state.maskMode] || "👀 台詞：全顯示";
+
+  const btnPeek = document.getElementById("btnPeek");
+  btnPeek.style.display = masked ? "inline-block" : "none";
+  btnPeek.textContent = peekRevealed ? "🙈 收起提詞 (H)" : "👀 偷看提詞 (H)";
+
+  const btnDemo = document.getElementById("btnDemo");
+  btnDemo.style.display = (isHumanTurn && step.audio) ? "inline-block" : "none";
+
+  document.getElementById("tpProgress").textContent = `${curIdx + 1} / ${activeSteps.length}`;
+
+  const next = activeSteps[curIdx + 1];
+  if (next) {
+    const nr = ROLE_MAP[next.role] || ROLE_MAP["sfx"];
+    if (shouldMaskStep(next)) {
+      document.getElementById("tpNextHint").textContent = `下一句：【${nr.name}】（背詞模式已隱藏）`;
+    } else {
+      const preview = (next.text || "").slice(0, 34) + ((next.text || "").length > 34 ? "…" : "");
+      document.getElementById("tpNextHint").textContent = `下一句：【${nr.name}】${preview}`;
+    }
+  } else {
+    document.getElementById("tpNextHint").textContent = "已到劇終！按 Esc 返回設定頁";
+  }
+}
+
+function showLiveCueToast(step) {
+  const toast = document.getElementById("liveCueToast");
+  if (state.mode !== "live") { toast.style.display = "none"; return; }
+  const isAi = shouldPlayAiForStep(step);
+  if ((step.kind === "vo" || step.kind === "wechat_msg") && !isAi) {
+    const r = ROLE_MAP[step.role];
+    toast.textContent = `🎤 真人配音提示：【${r.name}】請現場開麥朗讀，說完按遙控器繼續`;
+    toast.style.display = "block";
+  } else {
+    toast.style.display = "none";
+  }
+}
+
+/* =====================================================================
+ * 8. KEYBOARD, PRESENTER REMOTE (翻頁筆), AND CLICK CONTROLS
+ * ===================================================================== */
+document.addEventListener("keydown", (e) => {
+  if (document.getElementById("stageView").style.display !== "block") return;
+  if (e.code === "Space" || e.code === "ArrowRight" || e.code === "PageDown" || e.code === "Enter") {
+    e.preventDefault(); nextStep();
+  } else if (e.code === "ArrowLeft" || e.code === "PageUp" || e.code === "Backspace") {
+    e.preventDefault(); prevStep();
+  } else if (e.key === "r" || e.key === "R") {
+    e.preventDefault(); replayCurrent();
+  } else if (e.key === "h" || e.key === "H") {
+    e.preventDefault(); togglePeekIfMasked();
+  } else if (e.key === "v" || e.key === "V") {
+    e.preventDefault(); playDemoVoice();
+  } else if (e.key === "f" || e.key === "F") {
+    e.preventDefault(); toggleFullscreen();
+  } else if (e.key === "Escape") {
+    e.preventDefault(); exitToSetup();
+  }
+});
+
+// Click anywhere on the stage to advance (just like PowerPoint!)
+document.getElementById("stageCanvas").addEventListener("click", (e) => {
+  if (e.target.closest("#hudBar") || e.target.closest("#teleprompter")) return;
+  nextStep();
+});
+
+// Init
+loadSettings();
+renderSetupUI();
+</script>
+</body>
+</html>
