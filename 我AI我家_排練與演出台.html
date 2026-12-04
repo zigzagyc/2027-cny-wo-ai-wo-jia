@@ -82,7 +82,7 @@
   .section-hint { font-size: 13.5px; color: #cbbba2; }
 
   .role-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px;
   }
   .role-toggle {
     position: relative;
@@ -175,7 +175,7 @@
   #stageView {
     display: none;
     position: relative;
-    width: 100vw; height: 100vh;
+    width: 100vw; height: 100vh; height: 100dvh;
     background: #0e0a0c;
     overflow: hidden;
   }
@@ -491,6 +491,72 @@
     padding: 8px 16px; border-radius: 999px;
     background: rgba(20, 14, 18, 0.82); border: 1px solid rgba(240,199,110,0.5);
     font-size: 14px; color: var(--gold-soft);
+  }
+
+  /* ================= MOBILE PHONE RESPONSIVE TUNING ================= */
+  @media (max-width: 680px) {
+    #setupView { padding: 14px 12px 48px; }
+    .hero-bar { padding: 16px 16px; }
+    .panel-section { padding: 14px 14px; }
+    #hudBar { top: 8px; right: 10px; gap: 5px; }
+    .hud-btn { padding: 5px 9px; font-size: 12px; }
+    .stage-header {
+      top: 46px; left: 12px; right: 12px; gap: 8px; flex-wrap: wrap;
+    }
+    .act-pill { padding: 4px 12px; font-size: 13px; letter-spacing: 1px; }
+    .act-title { font-size: 17px; }
+    .time-pill { padding: 4px 10px; font-size: 12px; }
+
+    #sceneContent {
+      padding: 96px 14px 16px;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    body.rehearsal-mode #sceneContent {
+      padding-bottom: 260px;
+    }
+    .cast-board { grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+    .cast-card { flex-direction: column; text-align: center; padding: 10px 8px; gap: 6px; }
+    .cast-card img { width: 58px; height: 58px; }
+    .cast-card-role { font-size: 16px; }
+    .cast-card-tag { font-size: 11.5px; margin: 2px 0 4px; }
+    .cast-card-actor { font-size: 11.5px; padding: 3px 8px; }
+
+    .scripture-card, .mom-gold-card { width: 100%; padding: 20px 18px; }
+    .scripture-text { font-size: 20px; }
+    .wallpaper-layout { flex-direction: column; gap: 12px; width: 100%; }
+    .wallpaper-side { display: none; }
+    .phone-mockup { width: 100%; max-width: 310px; padding: 16px 14px; }
+    .sermon-doc { width: 100%; padding: 16px 14px; }
+    .sermon-err { padding: 12px 12px; font-size: 16px; }
+    .alarm-phone { width: 94vw; padding: 14px 14px; }
+    .alarm-banner { font-size: 20px; padding: 12px; }
+    .alarm-card { font-size: 14px; padding: 12px 14px; }
+    .alarm-counter { font-size: 26px; }
+    .alarm-call { font-size: 15px; padding: 10px; }
+    .wechat-shell { width: 100%; height: 48dvh; }
+    .wc-head { padding: 10px 14px; font-size: 17px; }
+    .wc-body { padding: 12px; gap: 10px; }
+    .wc-av { width: 34px; height: 34px; font-size: 15px; }
+    .wc-bubble { font-size: 15px; padding: 9px 12px; }
+    .wc-input-bar { padding: 8px 10px; }
+    .wc-input-box { min-height: 40px; font-size: 14px; padding: 7px 10px; }
+    .wc-send-btn { padding: 8px 14px; font-size: 15px; }
+    .finale-box { padding: 16px 18px; font-size: 18px; }
+
+    #teleprompter {
+      left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
+      padding: 12px 14px; border-radius: 16px;
+    }
+    .tp-line {
+      font-size: 18px; line-height: 1.45;
+      max-height: 24dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tp-line.is-masked { font-size: 15px; padding: 10px 12px; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .tp-footer { margin-top: 8px; padding-top: 6px; gap: 6px; }
+    #tpNextHint { width: 100%; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tp-controls { width: 100%; justify-content: space-between; gap: 5px; }
+    .tp-btn { padding: 7px 10px; font-size: 12.5px; flex: 1 1 auto; text-align: center; }
   }
 </style>
 </head>
@@ -1119,7 +1185,20 @@ function buildActiveSteps() {
   return filtered;
 }
 
+function unlockMobileAudio() {
+  // Unlock shared Audio elements inside the user's first tap so iOS Safari / WeChat allow auto-advancing lines
+  const silent = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  [mainAudio, sfxAudio, bgmAudio].forEach(a => {
+    try {
+      a.src = silent;
+      const p = a.play();
+      if (p && p.then) p.then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+    } catch (e) {}
+  });
+}
+
 function startShow(wantFullscreen) {
+  unlockMobileAudio();
   saveSettings();
   activeSteps = buildActiveSteps();
   const startAct = document.getElementById("selStartAct").value;
@@ -1521,11 +1600,9 @@ function runMomTypingAnimation() {
   const body = document.getElementById("wcBody");
   if (!inp || !btn || !body) return;
 
-  const keyClick = new Audio("audio/sfx_key.mp3"); keyClick.volume = 0.35;
-  const delClick = new Audio("audio/sfx_del.mp3"); delClick.volume = 0.35;
-  const ding = new Audio("audio/sfx_ding.mp3"); ding.volume = 0.65;
-
-  const playTick = (aud) => { try { aud.currentTime = 0; aud.play().catch(()=>{}); } catch(e){} };
+  const playTick = (src, vol) => {
+    try { sfxAudio.src = src; sfxAudio.volume = vol; sfxAudio.currentTime = 0; sfxAudio.play().catch(()=>{}); } catch(e){}
+  };
 
   inp.style.color = "#1e1e1e";
   let t = 350;
@@ -1537,7 +1614,7 @@ function runMomTypingAnimation() {
     momAnimTimers.push(setTimeout(() => {
       inp.textContent = sub + "｜";
       btn.classList.add("ready");
-      if (idx % 4 === 1) playTick(keyClick);
+      if (idx % 4 === 1) playTick("audio/sfx_key.mp3", 0.35);
     }, t));
     t += 155;
   }
@@ -1553,7 +1630,7 @@ function runMomTypingAnimation() {
     momAnimTimers.push(setTimeout(() => {
       inp.textContent = sub ? (sub + "｜") : "｜";
       if (!sub) btn.classList.remove("ready");
-      if (idx % 8 === 0) playTick(delClick);
+      if (idx % 8 === 0) playTick("audio/sfx_del.mp3", 0.35);
     }, t));
     t += 140;
   }
@@ -1566,7 +1643,7 @@ function runMomTypingAnimation() {
     momAnimTimers.push(setTimeout(() => {
       inp.textContent = sub + "｜";
       btn.classList.add("ready");
-      if (idx % 4 === 2) playTick(keyClick);
+      if (idx % 4 === 2) playTick("audio/sfx_key.mp3", 0.35);
     }, t));
     t += 140;
   }
@@ -1577,7 +1654,7 @@ function runMomTypingAnimation() {
     inp.textContent = "輸入訊息...";
     inp.style.color = "#a5a5a5";
     btn.classList.remove("ready");
-    playTick(ding);
+    playTick("audio/sfx_ding.mp3", 0.65);
     const row = document.createElement("div");
     row.className = "wc-row mine";
     row.innerHTML = `
