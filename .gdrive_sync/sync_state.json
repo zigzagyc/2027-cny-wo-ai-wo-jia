@@ -1,9 +1,9 @@
 {
-  "last_sync_utc": "2026-12-22T18:17:18Z",
+  "last_sync_utc": "2026-12-22T18:45:20Z",
   "source_sha256": "b074d8b04b0d452162023c1cce62137508fad8d0c4e6614a13512baaa8072742",
   "drive_files_sha256": null,
   "handled_trigger_comment_ids": [],
   "last_inline_trigger_sha256": null,
   "last_trigger_file_mtime": null,
-  "last_summary": "修正 L59 錯字（差不大 → 差不多大），重生成 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs"
+  "last_summary": "修正 30 句 AI 語音多音字讀音（降維打擊→醬維打擊、沒→梅、省心→省薪、處成→楚成、移除 L23 括號讀白）與自然斷句，並修復劇終循環背景音樂 2.2s 後自動接續人聲及母親打字動畫後自動接續 L63"
 }
