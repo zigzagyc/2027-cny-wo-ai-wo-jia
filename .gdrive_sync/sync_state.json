@@ -1,9 +1,9 @@
 {
-  "last_sync_utc": "2026-12-22T17:34:05Z",
-  "source_sha256": "e90eee568fc07cb91a12e1c61fffeba3bf6a92e98180e40a3b7e2ed098df4247",
+  "last_sync_utc": "2026-12-22T17:59:41Z",
+  "source_sha256": "1338d5d8ad8a9b2a3020a93319f168e540ecdaaca0fa42fdbb5e95f03b98bf17",
   "drive_files_sha256": null,
   "handled_trigger_comment_ids": [],
   "last_inline_trigger_sha256": null,
   "last_trigger_file_mtime": null,
-  "last_summary": "更新第二幕 L19-L21 與經文結論（區分盡本分把關與過度焦慮），重生成 3 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs"
+  "last_summary": "更新 L40（vibe coding → 用 AI 聊天編程），重生成 1 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs"
 }

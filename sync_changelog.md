@@ -10,3 +10,6 @@
 - 📡 待廣播回寫分檔：dad, daughter, grandma, grandpa, mom
 - **2026-12-20T05:06:26Z** (scheduled_change): 多演員分權夜同步：兒子修訂 L57/L62c/L68，已廣播至5位演員分檔與Master Doc，重生成語音(-60dB+80ms)/2D影片/HTML/Word/A5 PDF
 - **2026-12-22T17:34:05Z** (scheduled_change): 更新第二幕 L19-L21 與經文結論（區分盡本分把關與過度焦慮），重生成 3 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
+- **2026-12-22T17:51:29Z** (scheduled_change): 校對潤飾 7 句台詞（L12/L16/L31/L35/L36/L45/L46），重生成對應 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
+- **2026-12-22T17:57:43Z** (scheduled_change): 更新 V07（方案二：AI 24 小時不睡拖累全家人除夕無法下班）與 L25（把人累成狗），重生成 2 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
+- **2026-12-22T17:59:41Z** (scheduled_change): 更新 L40（vibe coding → 用 AI 聊天編程），重生成 1 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
