@@ -1,9 +1,9 @@
 {
-  "last_sync_utc": "2026-12-22T18:06:02Z",
-  "source_sha256": "1338d5d8ad8a9b2a3020a93319f168e540ecdaaca0fa42fdbb5e95f03b98bf17",
+  "last_sync_utc": "2026-12-22T18:17:18Z",
+  "source_sha256": "b074d8b04b0d452162023c1cce62137508fad8d0c4e6614a13512baaa8072742",
   "drive_files_sha256": null,
   "handled_trigger_comment_ids": [],
   "last_inline_trigger_sha256": null,
   "last_trigger_file_mtime": null,
-  "last_summary": "劇終謝幕背景音樂改為連續循環播放(09_finale_cny_bgm.mp3 + bgmAudio.loop)，並將 L64-L70 重製為純淨乾聲逐一疊加於循環背景音樂之上"
+  "last_summary": "修正 L59 錯字（差不大 → 差不多大），重生成 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs"
 }

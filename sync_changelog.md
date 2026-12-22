@@ -14,3 +14,6 @@
 - **2026-12-22T17:57:43Z** (scheduled_change): 更新 V07（方案二：AI 24 小時不睡拖累全家人除夕無法下班）與 L25（把人累成狗），重生成 2 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
 - **2026-12-22T17:59:41Z** (scheduled_change): 更新 L40（vibe coding → 用 AI 聊天編程），重生成 1 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
 - **2026-12-22T18:06:02Z** (scheduled_change): 劇終謝幕背景音樂改為連續循環播放(09_finale_cny_bgm.mp3 + bgmAudio.loop)，並將 L64-L70 重製為純淨乾聲逐一疊加於循環背景音樂之上
+- **2026-12-22T18:14:52Z** (scheduled_change): 更新 L09（方案B）、L10（我怎麼會說她呢！）、L14（方案2），重生成語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
+- **2026-12-22T18:15:53Z** (scheduled_change): 提前經文卡 S07（歌羅西書 3:23-24）與 S10（帖前 5:21＋弗 2:8-9）至對應台詞 L29 與 L52 之前顯示，並將經文卡自動停留延至 4.5 秒，重建全套產物並同步 7 份 Google Docs
+- **2026-12-22T18:17:18Z** (scheduled_change): 修正 L59 錯字（差不大 → 差不多大），重生成 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
