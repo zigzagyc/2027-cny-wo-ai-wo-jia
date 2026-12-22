@@ -9,3 +9,4 @@
 - ✅ **兒子** 修改 `L68`：「作業自己動腦筋，科技拿來去愛人！」 → 「學習自己動腦筋，科技拿來去愛人！」
 - 📡 待廣播回寫分檔：dad, daughter, grandma, grandpa, mom
 - **2026-12-20T05:06:26Z** (scheduled_change): 多演員分權夜同步：兒子修訂 L57/L62c/L68，已廣播至5位演員分檔與Master Doc，重生成語音(-60dB+80ms)/2D影片/HTML/Word/A5 PDF
+- **2026-12-22T17:34:05Z** (scheduled_change): 更新第二幕 L19-L21 與經文結論（區分盡本分把關與過度焦慮），重生成 3 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
