@@ -13,3 +13,4 @@
 - **2026-12-22T17:51:29Z** (scheduled_change): 校對潤飾 7 句台詞（L12/L16/L31/L35/L36/L45/L46），重生成對應 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
 - **2026-12-22T17:57:43Z** (scheduled_change): 更新 V07（方案二：AI 24 小時不睡拖累全家人除夕無法下班）與 L25（把人累成狗），重生成 2 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
 - **2026-12-22T17:59:41Z** (scheduled_change): 更新 L40（vibe coding → 用 AI 聊天編程），重生成 1 句 AI 語音(-60dB+80ms)、HTML/Word/PDF/PPTX 並同步 7 份 Google Docs
+- **2026-12-22T18:06:02Z** (scheduled_change): 劇終謝幕背景音樂改為連續循環播放(09_finale_cny_bgm.mp3 + bgmAudio.loop)，並將 L64-L70 重製為純淨乾聲逐一疊加於循環背景音樂之上
