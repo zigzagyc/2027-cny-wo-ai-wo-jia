@@ -29,21 +29,21 @@
       padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
     }
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 4px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 8px 2px; border-bottom: 1px solid var(--border);
     }
-    .topbar-title { font-size: 1rem; font-weight: 800; color: var(--gold); }
-    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .topbar-title { font-size: 0.9rem; font-weight: 800; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
     .btn {
-      padding: 8px 13px; min-height: 40px; border-radius: 10px;
+      padding: 6px 10px; min-height: 36px; border-radius: 9px;
       border: 1px solid var(--border); background: var(--card); color: var(--text);
-      font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
     .btn:hover { border-color: var(--gold); }
     .btn-primary { background: #d97706; border-color: var(--gold); color: #fff; }
     .container {
       flex: 1; width: 100%; max-width: 760px; margin: 0 auto;
-      padding: 16px 0 28px; display: flex; flex-direction: column; gap: 14px;
+      padding: 10px 0 16px; display: flex; flex-direction: column; gap: 10px;
     }
     .card {
       background: var(--card); border: 1.5px solid var(--border);
@@ -67,17 +67,19 @@
       display: inline-block; padding: 4px 12px; border-radius: 999px;
       font-weight: 800; font-size: 0.95rem; color: #fff; align-self: flex-start;
     }
-    .prompter-stage { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .prompter-stage { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
     .now-bar {
-      padding: 12px 16px; border-radius: 14px; background: var(--card);
-      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
+      padding: 9px 12px; border-radius: 12px; background: var(--card);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px;
+      flex-shrink: 0;
     }
-    .now-meta { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .now-speaker { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; }
+    .now-meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .now-speaker { font-size: 0.88rem; font-weight: 600; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .my-card {
-      flex: 1; padding: 24px 20px; border-radius: 22px;
+      flex: 1; padding: 16px 16px; border-radius: 18px;
       border: 2.5px solid var(--border); background: var(--card);
-      display: flex; flex-direction: column; justify-content: center; gap: 12px;
+      display: flex; flex-direction: column; justify-content: flex-start; gap: 10px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
       transition: all 0.2s ease;
     }
     .my-card.is-my-turn {
@@ -86,18 +88,18 @@
       box-shadow: 0 0 36px rgba(251, 191, 36, 0.28);
     }
     .turn-flag {
-      display: inline-block; align-self: flex-start; padding: 6px 14px; border-radius: 999px;
-      font-size: 0.95rem; font-weight: 800; background: #1e293b; color: #cbd5e1;
+      display: inline-block; align-self: flex-start; padding: 4px 12px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 800; background: #1e293b; color: #cbd5e1; flex-shrink: 0;
     }
     .my-card.is-my-turn .turn-flag { background: var(--gold); color: #1c1004; }
-    .my-dir { font-size: calc(1rem * var(--font-scale)); color: #fcd34d; font-style: italic; }
+    .my-dir { font-size: calc(0.9rem * var(--font-scale)); color: #fcd34d; font-style: italic; }
     .my-line {
-      font-size: calc(clamp(26px, 5.2vw, 48px) * var(--font-scale));
-      font-weight: 900; line-height: 1.42; color: #ffffff; word-break: break-word;
+      font-size: calc(clamp(22px, 5vw, 40px) * var(--font-scale));
+      font-weight: 900; line-height: 1.38; color: #ffffff; word-break: break-word;
     }
     .my-cue {
-      font-size: calc(0.95rem * var(--font-scale)); color: var(--muted);
-      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px;
+      font-size: calc(0.86rem * var(--font-scale)); color: var(--muted);
+      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 8px;
     }
   </style>
 </head>
@@ -126,19 +128,19 @@
     </section>
 
     <section id="viewPrompter" class="prompter-stage" hidden>
+      <div class="my-card" id="myCard">
+        <span class="turn-flag" id="turnFlag">⏳ 等待上場</span>
+        <div class="my-dir" id="myDir"></div>
+        <div class="my-line" id="myLine">請稍候，主控台開始播放後將自動推送您的台詞。</div>
+        <div class="my-cue" id="myCue"></div>
+      </div>
+
       <div class="now-bar">
         <div class="now-meta">
           <span id="nowAct">等待主控台開播…</span>
           <span id="connStatus">🟢 P2P 即時連線中</span>
         </div>
         <div class="now-speaker" id="nowSpeaker">目前進度：尚未開始</div>
-      </div>
-
-      <div class="my-card" id="myCard">
-        <span class="turn-flag" id="turnFlag">⏳ 等待上場</span>
-        <div class="my-dir" id="myDir"></div>
-        <div class="my-line" id="myLine">請稍候，主控台開始播放後將自動推送您的台詞。</div>
-        <div class="my-cue" id="myCue"></div>
       </div>
     </section>
   </main>
@@ -225,6 +227,7 @@
       const myDir = document.getElementById("myDir");
       const myLine = document.getElementById("myLine");
       const myCue = document.getElementById("myCue");
+      myCard.scrollTop = 0;
 
       document.getElementById("nowAct").textContent = `${live.actLabel || ""}（${live.stepId || ""}）`;
       document.getElementById("nowSpeaker").textContent = live.role && live.role !== "sfx"
