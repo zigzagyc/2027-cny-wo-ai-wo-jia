@@ -2078,11 +2078,19 @@ renderSetupUI();
       document.getElementById("prompterQrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(prompterUrl);
 
       if (window.Peer) {
-        hostPeer = new Peer("openstage-wawj-" + hostRoomCode);
+        hostPeer = new Peer("openstage-room-" + hostRoomCode);
         hostPeer.on("connection", (conn) => {
           conn.on("open", () => {
             actorConns.add(conn);
             updateConnCount();
+            conn.send({
+              type: "manifest",
+              payload: {
+                title: MANIFEST.title,
+                roles: MANIFEST.roles,
+                timeline: MANIFEST.timeline
+              }
+            });
             if (lastStepPayload) conn.send({ type: "step", payload: lastStepPayload });
           });
           conn.on("close", () => { actorConns.delete(conn); updateConnCount(); });
