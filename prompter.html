@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>《我「AI」我家》演員即時大字提詞器</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d14;
+      --card: #151926;
+      --border: #2b3348;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --font-scale: 1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 4px; border-bottom: 1px solid var(--border);
+    }
+    .topbar-title { font-size: 1rem; font-weight: 800; color: var(--gold); }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      padding: 8px 13px; min-height: 40px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn-primary { background: #d97706; border-color: var(--gold); color: #fff; }
+    .container {
+      flex: 1; width: 100%; max-width: 760px; margin: 0 auto;
+      padding: 16px 0 28px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .section-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .hint { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    input[type="text"] {
+      font: inherit; font-size: 1.15rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      padding: 12px 14px; min-height: 48px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #0b0d14; color: #fff; width: 100%;
+    }
+    .roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .role-card {
+      text-align: left; padding: 14px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer; display: flex; flex-direction: column; gap: 6px; font: inherit;
+    }
+    .role-card:hover { border-color: var(--gold); }
+    .role-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      font-weight: 800; font-size: 0.95rem; color: #fff; align-self: flex-start;
+    }
+    .prompter-stage { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .now-bar {
+      padding: 12px 16px; border-radius: 14px; background: var(--card);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
+    }
+    .now-meta { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .now-speaker { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; }
+    .my-card {
+      flex: 1; padding: 24px 20px; border-radius: 22px;
+      border: 2.5px solid var(--border); background: var(--card);
+      display: flex; flex-direction: column; justify-content: center; gap: 12px;
+      transition: all 0.2s ease;
+    }
+    .my-card.is-my-turn {
+      border-color: var(--gold);
+      background: linear-gradient(155deg, rgba(180, 83, 9, 0.35), rgba(24, 16, 18, 0.98));
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.28);
+    }
+    .turn-flag {
+      display: inline-block; align-self: flex-start; padding: 6px 14px; border-radius: 999px;
+      font-size: 0.95rem; font-weight: 800; background: #1e293b; color: #cbd5e1;
+    }
+    .my-card.is-my-turn .turn-flag { background: var(--gold); color: #1c1004; }
+    .my-dir { font-size: calc(1rem * var(--font-scale)); color: #fcd34d; font-style: italic; }
+    .my-line {
+      font-size: calc(clamp(26px, 5.2vw, 48px) * var(--font-scale));
+      font-weight: 900; line-height: 1.42; color: #ffffff; word-break: break-word;
+    }
+    .my-cue {
+      font-size: calc(0.95rem * var(--font-scale)); color: var(--muted);
+      border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title" id="topTitle">🎭《我「AI」我家》演員即時提詞器</div>
+    <div class="topbar-actions" id="topActions" hidden>
+      <button type="button" class="btn" id="btnFontDown">A-</button>
+      <button type="button" class="btn" id="btnFontUp">A+</button>
+      <button type="button" class="btn" id="btnSwitchRole">換角色</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="viewConnect" class="card">
+      <h1 class="section-title">1. 輸入主控台房間碼（或掃碼自動帶入）</h1>
+      <p class="hint">請向音控／主控台確認 6 碼房間代號，連線後即可選擇您的角色。</p>
+      <input type="text" id="roomInput" maxlength="16" placeholder="例如：WAWJ27" autocomplete="off" autocorrect="off" autocapitalize="characters">
+      <button type="button" class="btn btn-primary" id="btnConnect">🔗 連線至主控台</button>
+      <div class="hint" id="connectStatus"></div>
+    </section>
+
+    <section id="viewRoles" hidden>
+      <h1 class="section-title" style="margin-bottom:10px;">2. 請選擇您的角色</h1>
+      <div class="roles-grid" id="rolesList"></div>
+    </section>
+
+    <section id="viewPrompter" class="prompter-stage" hidden>
+      <div class="now-bar">
+        <div class="now-meta">
+          <span id="nowAct">等待主控台開播…</span>
+          <span id="connStatus">🟢 P2P 即時連線中</span>
+        </div>
+        <div class="now-speaker" id="nowSpeaker">目前進度：尚未開始</div>
+      </div>
+
+      <div class="my-card" id="myCard">
+        <span class="turn-flag" id="turnFlag">⏳ 等待上場</span>
+        <div class="my-dir" id="myDir"></div>
+        <div class="my-line" id="myLine">請稍候，主控台開始播放後將自動推送您的台詞。</div>
+        <div class="my-cue" id="myCue"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+  (() => {
+    let manifest = null;
+    let myRoleId = null;
+    let peer = null;
+    let conn = null;
+    let fontScale = parseFloat(localStorage.getItem("wawj_prompter_scale") || "1");
+
+    const viewConnect = document.getElementById("viewConnect");
+    const viewRoles = document.getElementById("viewRoles");
+    const viewPrompter = document.getElementById("viewPrompter");
+    const topActions = document.getElementById("topActions");
+    const roomInput = document.getElementById("roomInput");
+    const connectStatus = document.getElementById("connectStatus");
+
+    function applyScale() {
+      document.documentElement.style.setProperty("--font-scale", String(fontScale));
+      localStorage.setItem("wawj_prompter_scale", String(fontScale));
+    }
+    applyScale();
+
+    function showView(v) {
+      viewConnect.hidden = v !== "connect";
+      viewRoles.hidden = v !== "roles";
+      viewPrompter.hidden = v !== "prompter";
+      topActions.hidden = v !== "prompter";
+    }
+
+    async function loadLocalManifest() {
+      if (manifest) return manifest;
+      const res = await fetch("./play_manifest.json?v=" + Date.now());
+      manifest = await res.json();
+      return manifest;
+    }
+
+    function renderRoles() {
+      const rlist = document.getElementById("rolesList");
+      rlist.innerHTML = "";
+      for (const r of (manifest.roles || [])) {
+        if (r.category === "sfx") continue;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "role-card";
+        btn.innerHTML = `
+          <span class="role-badge" style="background:${r.color || '#7c1d24'}">${r.name}</span>
+          <span class="hint">${r.tagline || ""}</span>
+        `;
+        btn.addEventListener("click", () => {
+          myRoleId = r.id;
+          document.getElementById("topTitle").textContent = `🎭 ${r.name}｜${manifest.title}`;
+          showView("prompter");
+          if (window._lastLiveState) updatePrompterUI(window._lastLiveState);
+        });
+        rlist.appendChild(btn);
+      }
+    }
+
+    function findMyNextStep(curStepId) {
+      const tl = manifest?.timeline || [];
+      const idx = tl.findIndex(s => s.id === curStepId);
+      const start = idx >= 0 ? idx + 1 : 0;
+      const roleObj = (manifest.roles || []).find(r => r.id === myRoleId);
+      const isStage = roleObj?.category === "stage";
+      for (let i = start; i < tl.length; i++) {
+        const st = tl[i];
+        if (st.role === myRoleId || (isStage && st.role === "crowd")) {
+          return { step: st, prev: i > 0 ? tl[i - 1] : null };
+        }
+      }
+      return null;
+    }
+
+    function updatePrompterUI(live) {
+      window._lastLiveState = live;
+      if (!myRoleId || !live) return;
+      const myCard = document.getElementById("myCard");
+      const turnFlag = document.getElementById("turnFlag");
+      const myDir = document.getElementById("myDir");
+      const myLine = document.getElementById("myLine");
+      const myCue = document.getElementById("myCue");
+
+      document.getElementById("nowAct").textContent = `${live.actLabel || ""}（${live.stepId || ""}）`;
+      document.getElementById("nowSpeaker").textContent = live.role && live.role !== "sfx"
+        ? `🎤 目前發言：【${live.roleName}】${(live.text || "").slice(0, 34)}`
+        : `📽 目前畫面：${live.text || live.dir || ""}`;
+
+      const roleObj = (manifest.roles || []).find(r => r.id === myRoleId);
+      const isStage = roleObj?.category === "stage";
+      const isMyTurn = (live.role === myRoleId) || (isStage && live.role === "crowd");
+
+      if (isMyTurn) {
+        myCard.classList.add("is-my-turn");
+        turnFlag.textContent = "🎤 輪到您了！";
+        myDir.textContent = live.dir ? `（${live.dir}）` : "";
+        myLine.textContent = live.text || "";
+        const nxt = findMyNextStep(live.stepId);
+        myCue.textContent = nxt ? `⏭ 您的下一句預告：${(nxt.step.text || "").slice(0, 26)}…` : "✨ 本句為您在本劇的最後一句";
+      } else {
+        myCard.classList.remove("is-my-turn");
+        const nxt = findMyNextStep(live.stepId);
+        if (nxt) {
+          turnFlag.textContent = "⏳ 準備下一句";
+          myDir.textContent = nxt.step.dir ? `即將動作：（${nxt.step.dir}）` : "";
+          myLine.textContent = nxt.step.text || "";
+          const prevRole = (manifest.roles || []).find(r => r.id === nxt.prev?.role)?.name || nxt.prev?.role || "開場";
+          myCue.textContent = nxt.prev?.text
+            ? `⬅ 銜接提示：接在【${prevRole.split("（")[0]}】說完「……${nxt.prev.text.slice(-14)}」之後`
+            : `⬅ 銜接提示：${nxt.prev?.act_label || "下一場"}`;
+        } else {
+          turnFlag.textContent = "✅ 您的台詞已全部結束";
+          myDir.textContent = "";
+          myLine.textContent = "感謝您的演出，請配合舞台謝幕。";
+          myCue.textContent = "";
+        }
+      }
+    }
+
+    async function connectRoom(code) {
+      const clean = code.trim().toUpperCase();
+      if (!clean) return;
+      connectStatus.textContent = "⏳ 正在載入劇本並連線至主控台房間 " + clean + "…";
+      await loadLocalManifest();
+      if (peer) peer.destroy();
+      peer = new Peer();
+      peer.on("open", () => {
+        conn = peer.connect("openstage-wawj-" + clean, { reliable: true });
+        conn.on("open", () => {
+          connectStatus.textContent = "🟢 已連線！";
+          document.getElementById("connStatus").textContent = `🟢 房間 ${clean} 已連線`;
+          renderRoles();
+          showView("roles");
+        });
+        conn.on("data", (data) => {
+          if (data && data.type === "step") {
+            updatePrompterUI(data.payload);
+          }
+        });
+        conn.on("close", () => {
+          document.getElementById("connStatus").textContent = "🔴 主控台已斷線";
+        });
+        conn.on("error", (err) => {
+          connectStatus.textContent = "❌ 連線失敗，請確認主控台已開啟房間 " + clean;
+        });
+      });
+      peer.on("error", () => {
+        connectStatus.textContent = "❌ 找不到房間 " + clean + "，請確認主控台已點選「📡 演員同步房」";
+      });
+    }
+
+    document.getElementById("btnConnect").addEventListener("click", () => connectRoom(roomInput.value));
+    document.getElementById("btnSwitchRole").addEventListener("click", () => showView("roles"));
+    document.getElementById("btnFontUp").addEventListener("click", () => {
+      fontScale = Math.min(1.8, +(fontScale + 0.12).toFixed(2));
+      applyScale();
+    });
+    document.getElementById("btnFontDown").addEventListener("click", () => {
+      fontScale = Math.max(0.7, +(fontScale - 0.12).toFixed(2));
+      applyScale();
+    });
+
+    const urlRoom = new URLSearchParams(location.search).get("room");
+    if (urlRoom) {
+      roomInput.value = urlRoom.toUpperCase();
+      connectRoom(urlRoom);
+    }
+  })();
+  </script>
+</body>
+</html>
