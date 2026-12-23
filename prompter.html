@@ -193,6 +193,7 @@
         `;
         btn.addEventListener("click", () => {
           myRoleId = r.id;
+          localStorage.setItem("wawj_prompter_role", r.id);
           document.getElementById("topTitle").textContent = `🎭 ${r.name}｜${manifest.title}`;
           showView("prompter");
           if (window._lastLiveState) updatePrompterUI(window._lastLiveState);
@@ -271,10 +272,20 @@
       peer.on("open", () => {
         conn = peer.connect("openstage-wawj-" + clean, { reliable: true });
         conn.on("open", () => {
+          localStorage.setItem("wawj_prompter_room", clean);
           connectStatus.textContent = "🟢 已連線！";
           document.getElementById("connStatus").textContent = `🟢 房間 ${clean} 已連線`;
           renderRoles();
-          showView("roles");
+          const savedRole = localStorage.getItem("wawj_prompter_role");
+          const matched = savedRole && (manifest.roles || []).find(r => r.id === savedRole && r.category !== "sfx");
+          if (matched) {
+            myRoleId = matched.id;
+            document.getElementById("topTitle").textContent = `🎭 ${matched.name}｜${manifest.title}`;
+            showView("prompter");
+            if (window._lastLiveState) updatePrompterUI(window._lastLiveState);
+          } else {
+            showView("roles");
+          }
         });
         conn.on("data", (data) => {
           if (data && data.type === "step") {
@@ -305,9 +316,12 @@
     });
 
     const urlRoom = new URLSearchParams(location.search).get("room");
+    const savedRoom = localStorage.getItem("wawj_prompter_room");
     if (urlRoom) {
       roomInput.value = urlRoom.toUpperCase();
       connectRoom(urlRoom);
+    } else if (savedRoom) {
+      roomInput.value = savedRoom.toUpperCase();
     }
   })();
   </script>
