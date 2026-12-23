@@ -595,7 +595,7 @@
       <div class="quick-btns">
         <button class="chip-btn refresh-btn" onclick="forceReloadLatest()">🔄 刷新最新版</button>
         <button class="chip-btn" onclick="resetDefaults()">↺ 恢復預設</button>
-        <span class="ver-badge" id="verBadge">版本 12/23 14:18</span>
+        <span class="ver-badge" id="verBadge">版本 12/23 15:42</span>
       </div>
     </div>
 
@@ -728,6 +728,7 @@
       <button class="hud-btn" onclick="replayCurrent()" title="重播 (R)">🔁 重播</button>
       <button class="hud-btn" id="btnPipMode" onclick="event.stopPropagation(); cycleDisplayMode()" title="切換畫面模式 (P)" style="display:none;">🖼️ 投影片</button>
       <button class="hud-btn" id="btnAutoSlide" onclick="event.stopPropagation(); toggleAutoSlide()" title="切換幕間自動過渡 (A)">⏭ 幕間自動：關</button>
+      <button class="hud-btn" id="btnMuteAudio" onclick="event.stopPropagation(); toggleLocalMute()" title="開關本機音量 (M)">🔊 聲音：開</button>
       <button class="hud-btn" id="btnPrompterRoom" onclick="event.stopPropagation(); openPrompterRoomModal()" title="開啟演員手機即時提詞房間">📡 演員同步房</button>
       <button class="hud-btn" id="btnLiveSub" onclick="event.stopPropagation(); toggleLiveSubtitles()" title="開關正式演出大屏幕字幕 (S)" style="display:none;">📺 字幕：關</button>
       <button class="hud-btn" onclick="event.stopPropagation(); toggleConsoleHidden()" title="隱藏控制台 (C)">🙈 隱藏控制</button>
@@ -2021,6 +2022,8 @@ document.addEventListener("keydown", (e) => {
     if (state.mode === "live") { e.preventDefault(); toggleLiveSubtitles(); }
   } else if (e.key === "f" || e.key === "F") {
     e.preventDefault(); toggleFullscreen();
+  } else if (e.key === "m" || e.key === "M") {
+    e.preventDefault(); toggleLocalMute();
   } else if (e.key === "Escape") {
     e.preventDefault(); exitToSetup();
   }
@@ -2048,8 +2051,9 @@ renderSetupUI();
 </script>
 
 <div id="observerBanner" style="display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:220;padding:8px 18px;border-radius:999px;background:rgba(30,58,138,0.94);border:1.5px solid #93c5fd;color:#fff;font-size:13.5px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,0.5);">
-  👀 全觀察者模式（已有主控台播放中・僅同步觀看進度，無法操控）
-  <button type="button" onclick="exitToSetup()" style="margin-left:10px;padding:3px 10px;border-radius:999px;border:1px solid #bfdbfe;background:rgba(0,0,0,0.35);color:#fff;font-weight:700;cursor:pointer;">⚙ 返回</button>
+  👀 全觀察者模式（僅同步觀看進度）
+  <button type="button" id="btnObsMute" onclick="toggleLocalMute()" style="margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid #bfdbfe;background:rgba(0,0,0,0.35);color:#fff;font-weight:700;cursor:pointer;">🔇 靜音</button>
+  <button type="button" onclick="exitToSetup()" style="margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid #bfdbfe;background:rgba(0,0,0,0.35);color:#fff;font-weight:700;cursor:pointer;">⚙ 返回</button>
 </div>
 <div id="prompterRoomModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.72);align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this)this.style.display='none'">
   <div style="background:#18141c;border:2px solid #f0c76e;border-radius:18px;padding:24px;max-width:440px;width:100%;color:#fff;text-align:center;font-family:inherit;">
@@ -2071,6 +2075,26 @@ renderSetupUI();
   const actorConns = new Set();
   let lastStepPayload = null;
   window._isObserverMode = false;
+  window._localMuted = false;
+
+  window.applyLocalMute = function() {
+    const m = !!window._localMuted;
+    if (typeof mainAudio !== "undefined") mainAudio.muted = m;
+    if (typeof sfxAudio !== "undefined") sfxAudio.muted = m;
+    if (typeof bgmAudio !== "undefined") bgmAudio.muted = m;
+    const sv = document.getElementById("stageVideo");
+    if (sv) sv.muted = m;
+    const lbl = m ? "🔇 靜音" : "🔊 聲音：開";
+    const b1 = document.getElementById("btnMuteAudio");
+    const b2 = document.getElementById("btnObsMute");
+    if (b1) b1.textContent = lbl;
+    if (b2) b2.textContent = lbl;
+  };
+
+  window.toggleLocalMute = function() {
+    window._localMuted = !window._localMuted;
+    window.applyLocalMute();
+  };
 
   function computeLockedRoomCode() {
     if (MANIFEST && MANIFEST.room_code) return String(MANIFEST.room_code).toUpperCase();
@@ -2098,8 +2122,8 @@ renderSetupUI();
   function enterObserverMode() {
     if (window._isObserverMode) return;
     window._isObserverMode = true;
-    stopAllMedia();
-    stopBgm();
+    window._localMuted = true;
+    window.applyLocalMute();
     state.autoSlide = false;
     const ob = document.getElementById("observerBanner");
     if (ob) ob.style.display = "block";
@@ -2118,8 +2142,7 @@ renderSetupUI();
             const idx = activeSteps.findIndex(s => s.id === data.payload.stepId);
             if (idx >= 0 && idx !== curIdx) {
               renderStep(idx);
-              stopAllMedia();
-              stopBgm();
+              window.applyLocalMute();
             }
           }
         });
