@@ -2561,6 +2561,7 @@ document.addEventListener("keydown", (e) => {
     else if (e.key === "s" || e.key === "S") {
       e.preventDefault();
       state.liveSubtitles = !state.liveSubtitles;
+      updateLiveSubUI();
       saveSettings();
       renderLiveSubtitle(activeSteps[curIdx]);
       sendDualMsg("proj_live_sub_changed", { liveSubtitles: !!state.liveSubtitles });
@@ -3025,13 +3026,14 @@ function dualToggleMute() {
 }
 function dualToggleBgm() {
   state.bgmEnabled = !state.bgmEnabled;
-  saveSettings();
   updateBgmUI();
+  saveSettings();
   renderPresenterConsole();
   sendDualMsg("set_bgm_enabled", { bgmEnabled: !!state.bgmEnabled });
 }
 function dualToggleLiveSub() {
   state.liveSubtitles = !state.liveSubtitles;
+  updateLiveSubUI();
   saveSettings();
   updateDualStatusUI();
   // Real-time 0ms subtitle toggle on projector without interrupting playing audio/video!
@@ -3039,6 +3041,7 @@ function dualToggleLiveSub() {
 }
 function dualToggleAutoSlide() {
   state.autoSlide = !state.autoSlide;
+  updateAutoSlideUI();
   saveSettings();
   updateDualStatusUI();
   sendDualMsg("set_auto_slide", { autoSlide: !!state.autoSlide });
@@ -3062,6 +3065,7 @@ function handleIncomingDualMsg(msg) {
       }
     } else if (msg.type === "proj_live_sub_changed" && msg.payload) {
       state.liveSubtitles = !!msg.payload.liveSubtitles;
+      updateLiveSubUI();
       saveSettings();
       updateDualStatusUI();
     }
