@@ -2558,6 +2558,13 @@ setInterval(() => {
 document.addEventListener("keydown", (e) => {
   if (IS_PROJECTOR_WINDOW) {
     if (e.key === "f" || e.key === "F") { e.preventDefault(); enterProjectorFullscreen(); }
+    else if (e.key === "s" || e.key === "S") {
+      e.preventDefault();
+      state.liveSubtitles = !state.liveSubtitles;
+      saveSettings();
+      renderLiveSubtitle(activeSteps[curIdx]);
+      sendDualMsg("proj_live_sub_changed", { liveSubtitles: !!state.liveSubtitles });
+    }
     else if (e.key === "b" || e.key === "B") { e.preventDefault(); setBlackout(!isBlackout); }
     else if (e.key === "g" || e.key === "G") { e.preventDefault(); toggleBgmEnabled(); }
     else if (e.key === "m" || e.key === "M") { e.preventDefault(); if (window.toggleLocalMute) window.toggleLocalMute(); }
@@ -3053,6 +3060,10 @@ function handleIncomingDualMsg(msg) {
         curIdx = idx;
         renderPresenterConsole();
       }
+    } else if (msg.type === "proj_live_sub_changed" && msg.payload) {
+      state.liveSubtitles = !!msg.payload.liveSubtitles;
+      saveSettings();
+      updateDualStatusUI();
     }
     return;
   }
