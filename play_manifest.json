@@ -384,14 +384,6 @@
       "title": "我「AI」我家",
       "subtitle": "在 AI 時代，用真理分辨、用愛陪伴、榮神益人"
     },
-    "cast": {
-      "layout": "cast",
-      "bg": "assets/bg_cover.jpg",
-      "act_pill": "演 員 陣 容",
-      "title": "《我「AI」我家》登場人物介紹",
-      "time_pill": "新春獻演",
-      "pill_color": "#a82020"
-    },
     "act1": {
       "layout": "backdrop",
       "bg": "assets/bg_act1_desk.jpg",
@@ -618,16 +610,6 @@
       "role": "sfx",
       "dir": "開演前片頭頁面",
       "text": "《我「AI」我家》2027 春節團契聯歡短劇"
-    },
-    {
-      "id": "S02",
-      "act": "cast",
-      "act_label": "登場人物介紹",
-      "kind": "slide",
-      "scene": "cast",
-      "role": "sfx",
-      "dir": "主持人介紹 6 位登場演員",
-      "text": "《我「AI」我家》登場人物介紹"
     },
     {
       "id": "S03",
@@ -1982,11 +1964,6 @@
         "start": 0.0,
         "end": 2.6,
         "dur": 2.6
-      },
-      "S02": {
-        "start": 2.6,
-        "end": 5.8,
-        "dur": 3.2
       },
       "S03": {
         "start": 5.8,
